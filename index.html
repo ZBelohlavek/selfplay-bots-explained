@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Self-Play Bots Explained</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning explainer: clear, friendly, a little sporty
+   IDEA a match-day programme: blue is always the learner, orange is always the opponent
+   PICTURE a live top-down arena where the blue car plays with the behaviour each reward produced
+   COLOUR white ground, team blue #1456f0, team orange #f26a00, turf green only inside the arenas; night #0c0f14
+   TYPE Saira Semi Condensed 700 for titles + Inter for text
+   LAYOUT title across the top, arena below with its controls panel beside it; phone stacks title, arena, controls */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c0f14);--ink:light-dark(#11151c,#e9edf3);--mute:light-dark(#566070,#9ba6b6);--blue:light-dark(#1456f0,#5b93ff);--orange:light-dark(#d95f00,#ff8a33);--line:light-dark(#e2e6ec,#262d39);--soft:light-dark(#f3f6fa,#151a23);--bsoft:light-dark(#e8efff,#14203a);--osoft:light-dark(#fff0e4,#2e1c0e)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Saira Semi Condensed",Inter,sans-serif;font-weight:700;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5vw,52px)}
+h2{font-size:clamp(28px,3.6vw,40px);margin-bottom:14px}
+h3{font-size:22px;margin-bottom:6px}
+p{margin:0 0 12px;max-width:68ch}
+a{color:var(--blue)}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(28px,4vw,60px);padding-inline:max(5vw,16px)}
+.alt{background:var(--soft)}
+.b{color:var(--blue);font-weight:600}
+.o{color:var(--orange);font-weight:600}
+.mute{color:var(--mute)}
+.small{font-size:14px;color:var(--mute)}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px 18px;align-items:center;flex-wrap:wrap;padding:10px max(5vw,16px)}
+nav strong{font-family:"Saira Semi Condensed",sans-serif;font-size:19px;margin-right:auto}
+nav a{color:var(--ink);text-decoration:none;font-size:15px;padding:6px 0}
+nav a:hover{color:var(--blue)}
+.hero-top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:12px 40px;align-items:end;margin-bottom:22px}
+.hero-top p{font-size:17px;margin:0}
+.stage{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:20px;align-items:stretch}
+.cv{position:relative;width:100%;border-radius:14px;overflow:hidden;background:#173d2a}
+.cv canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.arena{aspect-ratio:1.42}
+.panel{border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px;background:var(--bg)}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+button{font:600 15px/1.2 Inter,sans-serif;min-height:44px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--blue)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center}
+.stats div{background:var(--soft);border-radius:8px;padding:6px 2px}
+.stats b{display:block;font:700 22px/1.1 "Saira Semi Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.stats span{font-size:13px;color:var(--mute)}
+.paid{font-size:15px;background:var(--bsoft);border-radius:8px;padding:10px 12px}
+.note{font-size:13px;color:var(--mute);margin-top:8px}
+.loop{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:22px 0 10px;counter-reset:s}
+.loop div{position:relative;border:2px solid var(--line);border-radius:14px;padding:16px;background:var(--bg);animation:lit 8s infinite}
+.loop div:nth-child(2){animation-delay:2s}.loop div:nth-child(3){animation-delay:4s}.loop div:nth-child(4){animation-delay:6s}
+.loop div::after{content:"\2192";position:absolute;right:-14px;top:40%;font-size:20px;color:var(--mute)}
+.loop div:last-child::after{content:"\21BA";}
+@keyframes lit{0%,22%{border-color:var(--blue);box-shadow:0 0 0 4px var(--bsoft)}26%,100%{border-color:var(--line);box-shadow:none}}
+.loop svg{width:44px;height:44px;margin-bottom:6px}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 40px}
+.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.card{border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--bg)}
+.alt .card{background:var(--bg)}
+.pool{display:flex;height:52px;border-radius:10px;overflow:hidden;margin:12px 0 8px;font-weight:600;font-size:14px}
+.pool div{display:flex;align-items:center;justify-content:center;color:#fff;transition:outline .2s}
+.pool .hit{outline:4px solid var(--ink);outline-offset:-4px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin:18px 0}
+.figs div{border-top:3px solid var(--blue);padding-top:8px}
+.figs b{display:block;font:700 clamp(26px,3vw,34px)/1.1 "Saira Semi Condensed",sans-serif;white-space:nowrap}
+.figs span{font-size:14px;color:var(--mute)}
+.tl{list-style:none;margin:20px 0 0;padding:0;border-left:3px solid var(--line)}
+.tl li{position:relative;padding:0 0 22px 24px}
+.tl li::before{content:"";position:absolute;left:-9px;top:5px;width:15px;height:15px;border-radius:50%;background:var(--bg);border:3px solid var(--blue)}
+.tl li.bad::before{border-color:var(--orange)}
+.tl li.win::before{background:var(--blue)}
+.tl .when{font-size:14px;color:var(--mute);display:block}
+.tl h3{font-size:20px}
+.tl p{margin:4px 0 0}
+.bars{display:grid;gap:8px;margin:10px 0}
+.row{display:grid;grid-template-columns:9.5em minmax(0,1fr) max-content;gap:10px;align-items:center;font-size:15px}
+.row .tr{height:20px;background:var(--soft);border-radius:5px;overflow:hidden}
+.row .tr i{display:block;height:100%;border-radius:5px}
+.row b{text-align:right;font-variant-numeric:tabular-nums}
+.sc2{background:#20242c}
+.sq{aspect-ratio:1.25}
+.kite{aspect-ratio:2}
+.chart{position:relative;height:300px}
+.chart svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Inter,sans-serif;fill:var(--mute)}
+input[type=range]{width:100%;height:44px;accent-color:var(--blue);margin:0}
+.ladder{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:18px}
+.ladder ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ladder li{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);font-size:15px}
+.ladder li b{font-family:"Saira Semi Condensed",sans-serif;font-size:17px}
+.ladder li.now{border:2px solid var(--blue);background:var(--bsoft)}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:1px 8px;border-radius:20px;margin-left:6px;white-space:nowrap}
+.t-done{background:var(--blue);color:#fff}
+.t-code{background:var(--bsoft);color:var(--blue)}
+.arch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0}
+.arch .card h3{font-size:20px}
+.arch .learned{border-top:5px solid var(--blue)}
+.arch .script{border-top:5px solid var(--mute)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600}
+dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 36px;margin:0}
+dl div{padding:12px 0;border-bottom:1px solid var(--line)}
+dt{font-weight:600}
+dd{margin:2px 0 0;color:var(--mute)}
+footer{border-top:1px solid var(--line)}
+@media(max-width:900px){.hero-top,.stage,.cols,.arch,.ladder{grid-template-columns:minmax(0,1fr)}.cols3{grid-template-columns:minmax(0,1fr)}.loop{grid-template-columns:repeat(2,minmax(0,1fr))}.loop div::after{display:none}}
+@media(max-width:600px){nav a{font-size:14px}.loop{grid-template-columns:minmax(0,1fr)}.stats b{font-size:19px}.row{grid-template-columns:7.5em minmax(0,1fr) max-content;font-size:14px}dl{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);font-weight:600;flex:none}.stack td:first-child{justify-content:flex-start;font-weight:600;font-size:15px}.stack td:first-child::before{content:none}.stack td+td{text-align:right}nav{position:static}}
+@media(prefers-reduced-motion:reduce){.loop div{animation:none}}
+</style>
+</head>
+<body>
+<nav><div class="wrap"><strong>Self-play bots</strong><a href="#learn">How it learns</a><a href="#selfplay">Self-play</a><a href="#rl">Rocket League</a><a href="#sc2">StarCraft II</a><a href="#compare">Side by side</a><a href="#words">Words</a></div></nav>
+
+<header class="band"><div class="wrap">
+  <div class="hero-top">
+    <h1>Two bots that teach themselves by playing against copies of themselves</h1>
+    <p>Nobody writes the rules for how to play. We write <b>what counts as good</b> (the reward), let the bot try millions of times, and it slowly keeps whatever earned more. Across this site the <span class="b">blue</span> player is always the one learning and <span class="o">orange</span> is always its opponent.</p>
+  </div>
+  <div class="stage">
+    <div class="cv arena"><canvas id="rlc" aria-label="Animated top-down Rocket League field: a blue car and an orange car play with a ball"></canvas></div>
+    <div class="panel">
+      <h3 style="margin:0">What happens when you pay for different things</h3>
+      <div class="modes" role="group" aria-label="Behaviour">
+        <button data-m="rand" aria-pressed="false">Untrained</button>
+        <button data-m="chase" aria-pressed="false">Ball chaser</button>
+        <button data-m="buzz" aria-pressed="false">Buzzer</button>
+        <button data-m="score" aria-pressed="true">Scorer</button>
+      </div>
+      <div id="mdesc"></div>
+      <div class="paid" id="mpaid"></div>
+      <div class="stats" aria-live="polite">
+        <div><b id="sEp">0</b><span>episodes</span></div>
+        <div><b id="sB" class="b">0</b><span>blue goals</span></div>
+        <div><b id="sO" class="o">0</b><span>orange goals</span></div>
+        <div><b id="sT">0</b><span>touches / ep</span></div>
+      </div>
+      <button id="rlPlay">Pause</button>
+      <p class="note" style="margin:0">A drawing of each behaviour, not a recording of the real agent. The results quoted are the real measured ones.</p>
+    </div>
+  </div>
+</div></header>
+
+<section class="band alt" id="learn"><div class="wrap">
+  <h2>The bot learns in a loop: look, act, get scored, adjust</h2>
+  <p>This is <b>reinforcement learning</b>. The bot is a small neural network (a big formula with adjustable numbers in it). Every fraction of a second it goes once round this loop. Each time round is called a <b>step</b>; a run of steps from kickoff to the end is an <b>episode</b>.</p>
+  <div class="loop">
+    <div><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="22" cy="22" r="7" fill="currentColor"/></svg><h3>1. Look</h3><p>The game turns everything into a list of numbers: where the ball is, how fast it moves, where both cars are. This list is the <b>observation</b>.</p></div>
+    <div><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M8 34 L22 8 L36 34 Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg><h3>2. Act</h3><p>The network reads the numbers and picks one move from a fixed menu (steer left and boost, jump, stop...). The rule it uses is its <b>policy</b>.</p></div>
+    <div><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M22 6 l5 11 12 1 -9 8 3 12 -11 -6 -11 6 3 -12 -9 -8 12 -1z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg><h3>3. Get scored</h3><p>Our <b>reward function</b> hands out points: a lot for a goal, a tiny bit for pushing the ball toward the right net. This is the only place we say what we want.</p></div>
+    <div><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M8 30 C14 30 14 14 22 14 S30 30 36 30" fill="none" stroke="currentColor" stroke-width="3"/><path d="M30 8 l6 6 -6 6" fill="none" stroke="currentColor" stroke-width="3"/></svg><h3>4. Adjust</h3><p>Every few thousand steps, <b>PPO</b> (the learning method) nudges the network's numbers so moves that led to more points become a bit more likely.</p></div>
+  </div>
+  <div class="cols" style="margin-top:22px">
+    <div><h3>Why it needs millions of tries</h3><p>At the start the moves are random. A goal from random driving happens maybe once in thousands of episodes, so most early learning comes from the small hints in step 3. That is why the speed of the game matters so much: Rocket League's simulator runs about <b>30,000 steps a second</b> with no game window, so a day of training is billions of steps.</p></div>
+    <div><h3>Why the reward is the hard part</h3><p>The bot does exactly what is paid for, not what we meant. Pay for being near the ball and you get a bot that only drives at the ball. Pay for touches and it learns to tap the ball forever. The arena above shows both. Most of the Rocket League project has been finding a reward that means "play well".</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="selfplay"><div class="wrap">
+  <h2>Self-play: the opponent is an older copy of the bot</h2>
+  <div class="cols">
+    <div>
+      <p>To get good at a two-player game you need an opponent at your level. Nobody can sit and play a million games against it, so the bot plays against <b>saved copies of itself</b> (checkpoints). As it improves, its opponents improve too. This is the "learning from itself" part of both projects.</p>
+      <p>Only ever playing the newest copy goes wrong: the bot can forget how to beat older styles, or two styles can beat each other in a circle forever. So each episode the opponent is drawn from a <b>pool</b>: mostly recent copies, some old ones, and a fixed <b>anchor</b>, a simple hand-written bot that never changes, so we can tell whether we are really improving.</p>
+      <p>To measure progress we use <b>Elo</b>, the chess rating: the anchor is pinned at 1000, and every copy gets a rating from who it beats.</p>
+    </div>
+    <div class="card">
+      <h3>Drawing tonight's opponent</h3>
+      <p class="small" style="margin:0">The mix planned for StarCraft step 5. Press to draw one.</p>
+      <div class="pool" id="pool">
+        <div style="width:70%;background:var(--blue)">newest 70%</div>
+        <div style="width:20%;background:color-mix(in srgb,var(--blue) 55%,#888)">older 20%</div>
+        <div style="width:10%;background:var(--orange)">10%</div>
+      </div>
+      <p class="small" style="margin:0 0 10px">Orange slice: the anchor bot.</p>
+      <button id="draw">Draw an opponent</button>
+      <p id="drawOut" style="margin:12px 0 0;min-height:3.2em"></p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band alt" id="rl"><div class="wrap">
+  <h2>Rocket League: a 1v1 car-football bot trained on a simulator</h2>
+  <p>We never run the real game while training. <b>RocketSim</b> is a copy of Rocket League's physics as a code library, so the PC can run hundreds of matches at once with no graphics. <b>RLGym</b> wraps it so a learning program can play it. The real game is only needed at the end, to watch the bot.</p>
+  <div class="figs">
+    <div><b>172</b><span>numbers the bot sees each step</span></div>
+    <div><b>90</b><span>moves on its menu</span></div>
+    <div><b>15</b><span>decisions per game second</span></div>
+    <div><b>3 &times; 256</b><span>layers &times; size of its network</span></div>
+    <div><b>~30k</b><span>steps per second on this PC</span></div>
+  </div>
+  <div class="cols">
+    <div>
+      <h3>What has happened so far</h3>
+      <ol class="tl">
+        <li class="bad"><span class="when">Run rl-selfplay &middot; 462 million steps</span><h3>It works, but it is a ball chaser</h3><p>Paid for goals, ball-toward-goal, touches and closeness. 33% of practice episodes ended in a goal.</p></li>
+        <li class="bad"><span class="when">Run rl-anneal &middot; 490 million steps</span><h3>Reward hack: buzzing the ball</h3><p>157 touches per episode and fewer goals (21%). It found that tapping the ball pays better than scoring.</p></li>
+        <li class="win"><span class="when">Run rl-anneal2 &middot; 180 million steps</span><h3>Removing the touch reward doubled scoring</h3><p>66% of episodes ended in a goal, and episodes got 23% shorter: it was finishing, not dawdling.</p></li>
+        <li class="bad"><span class="when">Found 28 Nov</span><h3>A bug inside the training library</h3><p>About half of PPO's stored "how likely was that move" numbers were wrong, from a rushed copy off the graphics card. Fixed with our own version, and every run is now checked by training with learning rate 0: if anything changes when nothing should, something is broken.</p></li>
+        <li class="win"><span class="when">Run rl-pool2 &middot; 300 million steps</span><h3>First clean self-play run passed the gate</h3><p><b>+535 Elo</b> over the anchor and <b>91.9%</b> wins against it from kickoffs.</p></li>
+        <li><span class="when">Late Nov</span><h3>Four deliberate-failure experiments</h3><p>We tried to make self-play break (cycling, forgetting, collapse). None of the predicted failures showed up.</p></li>
+        <li class="win"><span class="when">Runs rl-skills, skills2, skills3</span><h3>Teaching aerials and boost</h3><p>Special practice setups taught air touches well, but the skill barely showed up in normal games, and extra boost still is not worth anything to it.</p></li>
+        <li class="bad"><span class="when">2 Dec</span><h3>Blue had an unfair edge</h3><p>The learner always drove the blue car, and the simulator breaks the mirror at the first touch. Fix: the learner now plays orange in half the games. Run skills4 is next.</p></li>
+      </ol>
+    </div>
+    <div>
+      <div class="card">
+        <h3>Practice skills do not automatically carry into games</h3>
+        <p class="small">First touch on a high ball (above 500 units). Practice = the special setup; games = normal kickoffs.</p>
+        <div class="bars">
+          <div class="row"><span>Practice, before</span><span class="tr"><i style="width:7.5%;background:var(--mute)"></i></span><b>7&ndash;8%</b></div>
+          <div class="row"><span>Practice, after</span><span class="tr"><i style="width:83%;background:var(--blue)"></i></span><b>80&ndash;87%</b></div>
+          <div class="row"><span>Games, before</span><span class="tr"><i style="width:0.9%;background:var(--mute)"></i></span><b>0.9%</b></div>
+          <div class="row"><span>Games, after</span><span class="tr"><i style="width:1.7%;background:var(--blue)"></i></span><b>1.7%</b></div>
+        </div>
+        <p class="small" style="margin:0">Run rl-skills2. The bot can do it; it just rarely chooses to in a real game. This is called poor <b>transfer</b>.</p>
+      </div>
+      <div class="card" style="margin-top:18px">
+        <h3>The side-swap bug, measured</h3>
+        <p class="small">The bot playing an exact copy of itself, after kickoffs. A fair mirror should split evenly.</p>
+        <div class="bars">
+          <div class="row"><span>Earlier, blue</span><span class="tr"><i style="width:45%;background:var(--blue)"></i></span><b>45%</b></div>
+          <div class="row"><span>Earlier, orange</span><span class="tr"><i style="width:36%;background:var(--orange)"></i></span><b>36%</b></div>
+          <div class="row"><span>Now, blue</span><span class="tr"><i style="width:58%;background:var(--blue)"></i></span><b>58%</b></div>
+          <div class="row"><span>Now, orange</span><span class="tr"><i style="width:27%;background:var(--orange)"></i></span><b>27%</b></div>
+        </div>
+        <p class="small" style="margin:0">The rest are draws. Because it only ever trained as blue, it got better at blue and worse at orange.</p>
+      </div>
+      <div class="card" style="margin-top:18px">
+        <h3>The lesson that keeps repeating</h3>
+        <p style="margin:0">Measure, don't guess. Our first reward weights were off by 25 to 150 times. Small per-step rewards must be in the thousandths, because an episode of about 450 steps adds them all up and they can drown out the goal.</p>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="sc2"><div class="wrap">
+  <h2>StarCraft II: start with one soldier, climb to a whole match</h2>
+  <p>StarCraft is far bigger than Rocket League: hundreds of units, an economy, buildings, and fog hiding the enemy. Training one giant network on that needs thousands of machines. So we climb a ladder of <b>twelve small steps</b>, each one trainable on this PC, each one leaving behind a part the next step reuses. Here the bot drives the real game through Python, about <b>400 steps a second</b> from one game.</p>
+
+  <div class="cols" style="margin-top:20px">
+    <div>
+      <h3>Step 1, trained: one marine learns to walk to a spot</h3>
+      <div class="cv sc2 sq"><canvas id="mc" aria-label="Animated marine walking toward a target spot"></canvas></div>
+      <label for="prog" style="display:block;margin-top:12px;font-weight:600">How far into training: <span id="progv"></span></label>
+      <input type="range" id="prog" min="0" max="78" value="0">
+      <p class="small" style="margin:0">The drawn marine copies the real run's skill at that point. Each decision it picks one of 8 directions or stop.</p>
+    </div>
+    <div>
+      <h3>What the real training log shows</h3>
+      <div class="chart" id="chart"><svg id="chs" role="img" aria-label="Chart: success rate rises from 19% to 100% and episode length falls from 54 to 10 decisions over 81,000 steps"></svg></div>
+      <p>In about <b>81,000 steps</b> (around 5 minutes) it went from reaching the spot in 19% of tries to every try, and from 54 decisions per trip to 10, about a straight line. It is tiny on purpose: if our hand-written PPO could not learn this, nothing later could work.</p>
+      <p class="small">Gate to finish step 1: 95% of 300 test episodes, within 1.15&times; the steps of a script that walks straight there. Test not yet recorded.</p>
+    </div>
+  </div>
+
+  <div class="cols" style="margin-top:34px">
+    <div>
+      <h3>Step 2b, next: kiting</h3>
+      <div class="cv sc2 kite"><canvas id="kc" aria-label="Animated hellion fighting a zealot"></canvas></div>
+      <div class="modes" style="margin-top:10px" role="group" aria-label="Kiting tactic">
+        <button data-k="stand" aria-pressed="false">Stand and shoot</button>
+        <button data-k="kite" aria-pressed="true">Kite</button>
+      </div>
+    </div>
+    <div>
+      <p>A <span class="b">hellion</span> (fast, shoots from range, fragile) against a <span class="o">zealot</span> (tough, must touch you to hit). Standing still loses. The winning trick is <b>kiting</b>: shoot, drive away while the weapon reloads, turn and shoot again. The zealot never catches you.</p>
+      <p>Nobody tells the bot this trick. The reward only says "damage dealt is good, damage taken is bad, winning is very good". If it learns to kite, it found it by trying. The step's gate is 80% wins; the stand-and-shoot script wins about 0%.</p>
+      <p class="note">Drawing with simplified numbers, not the real game.</p>
+    </div>
+  </div>
+
+  <h3 style="margin-top:36px;font-size:26px">The ladder to a full match</h3>
+  <p>Steps 1 to 6 are already written as code scenarios; only step 1 has been trained. A step is finished only when its gate test passes.</p>
+  <div class="ladder" id="ladder"></div>
+
+  <h3 style="margin-top:36px;font-size:26px">The finished bot is three parts, split by speed</h3>
+  <p>Strategy changes every few tens of seconds; fights change several times a second. One network doing both is what cost AlphaStar its huge compute, so we split the job.</p>
+  <div class="arch">
+    <div class="card learned"><h3>Strategist <span class="tag t-code">learned</span></h3><p style="margin:0">Decides every ~2 seconds from a short menu: train a worker, build barracks, attack, retreat. Impossible choices (not enough money) are blocked before it picks.</p></div>
+    <div class="card script"><h3>Executor <span class="tag" style="background:var(--soft)">scripted</span></h3><p style="margin:0">Turns one choice into real clicks: which worker builds, where the building goes. That has a known right answer, so learning it would waste time.</p></div>
+    <div class="card learned"><h3>Squad controller <span class="tag t-code">learned</span></h3><p style="margin:0">Takes over any unit near an enemy, ~3 times a second: "marine 4, shoot enemy 2". One shared network runs once per unit, so 5 marines give 5 times the practice.</p></div>
+  </div>
+</div></section>
+
+<section class="band alt" id="compare"><div class="wrap">
+  <h2>Side by side: same idea, very different games</h2>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th></th><th>Rocket League</th><th>StarCraft II</th></tr></thead>
+    <tbody>
+      <tr><td data-l="">How the game runs</td><td data-l="Rocket League">RocketSim physics library, no game window</td><td data-l="StarCraft II">The real game, driven from Python (PySC2's low-level controller)</td></tr>
+      <tr><td data-l="">Speed</td><td data-l="Rocket League">~30,000 steps a second</td><td data-l="StarCraft II">~400 steps a second, one game (short sample)</td></tr>
+      <tr><td data-l="">What the bot controls</td><td data-l="Rocket League">One car</td><td data-l="StarCraft II">1 to 12 units, one shared network</td></tr>
+      <tr><td data-l="">Menu of moves</td><td data-l="Rocket League">90 per decision</td><td data-l="StarCraft II">21 per unit: stop, 8 directions, attack enemy 1 to 12</td></tr>
+      <tr><td data-l="">Learner</td><td data-l="Rocket League">rlgym-learn's PPO, with our bug fix</td><td data-l="StarCraft II">PPO written by us, every line inspectable</td></tr>
+      <tr><td data-l="">Runs on</td><td data-l="Rocket League">Linux inside Windows (WSL)</td><td data-l="StarCraft II">Windows</td></tr>
+      <tr><td data-l="">Hardest problem so far</td><td data-l="Rocket League">Designing a reward that means "play well"</td><td data-l="StarCraft II">Size: armies, economy, a 15-minute match</td></tr>
+      <tr><td data-l="">Where it stands</td><td data-l="Rocket League">Beats its anchor 92%; working on skills and side balance</td><td data-l="StarCraft II">Step 1 of 12 trained</td></tr>
+    </tbody>
+  </table></div>
+  <p style="margin-top:16px">Lessons carried from Rocket League into StarCraft: the opponent lives inside the game worker, every bot (learned or scripted) answers the same <code>act()</code> call, check both sides score the same, run the learning-rate-0 test before trusting a statistic, and judge by head-to-head games (300 or more), never by reward curves.</p>
+</div></section>
+
+<section class="band" id="words"><div class="wrap">
+  <h2>Words used on this page</h2>
+  <dl>
+    <div><dt>Agent / bot</dt><dd>The program that plays. Here, a neural network plus the code that feeds it.</dd></div>
+    <div><dt>Policy</dt><dd>The agent's rule for picking a move given what it sees. Training changes the policy.</dd></div>
+    <div><dt>Observation</dt><dd>The list of numbers describing the game right now.</dd></div>
+    <div><dt>Action</dt><dd>One choice from the fixed menu of moves.</dd></div>
+    <div><dt>Reward</dt><dd>Points we hand out after each step. The only way to say what we want.</dd></div>
+    <div><dt>Step / episode</dt><dd>One look-act-score loop / one game from start to finish (a goal or a time limit).</dd></div>
+    <div><dt>PPO</dt><dd>Proximal Policy Optimisation: the learning method. It changes the policy in small, careful steps so one lucky game cannot wreck it.</dd></div>
+    <div><dt>Actor and critic</dt><dd>Two networks: the actor picks moves, the critic guesses how well things are going, which tells the actor whether a move was better or worse than expected.</dd></div>
+    <div><dt>Checkpoint</dt><dd>A saved copy of the network at some point in training.</dd></div>
+    <div><dt>Self-play</dt><dd>Training against copies of yourself instead of a human or a script.</dd></div>
+    <div><dt>Anchor</dt><dd>A simple scripted bot that never changes, used as a fixed yardstick.</dd></div>
+    <div><dt>Elo</dt><dd>A rating from wins and losses. 100 points ahead means winning about 64% of games.</dd></div>
+    <div><dt>Reward hacking</dt><dd>The bot finds a way to collect points without doing what we wanted, like buzzing the ball.</dd></div>
+    <div><dt>Gate</dt><dd>A pass/fail test, set before training, that says a stage is done.</dd></div>
+    <div><dt>Transfer</dt><dd>Whether a skill learned in practice shows up in real games.</dd></div>
+    <div><dt>Learning rate 0 check</dt><dd>Train with learning switched off. Every "how much did it change" number must read 0, or the setup has a bug.</dd></div>
+  </dl>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  <p style="margin:0"><b>Rocket League self-play</b> and <b>StarCraft II self-play</b>, two home projects on one PC with an RTX 4070 Super. Figures are from the projects' own status notes and training logs as of 2 December 2026. The arena animations are drawings that show each behaviour; they are not recordings.</p>
+</div></footer>
+
+<script>
+{
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const rnd = (a, b) => a + Math.random() * (b - a);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const wrapA = a => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; };
+
+function fit(c) {
+  const r = c.getBoundingClientRect(), d = window.devicePixelRatio || 1;
+  c.width = Math.max(1, Math.round(r.width * d)); c.height = Math.max(1, Math.round(r.height * d));
+  const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0);
+  return { x, W: r.width, H: r.height };
+}
+function rrect(x, cx, cy, w, h, r) { x.beginPath(); x.roundRect ? x.roundRect(cx, cy, w, h, r) : x.rect(cx, cy, w, h); }
+
+/* ---------------- Rocket League arena ---------------- */
+const MODES = {
+  rand: { d: '<p style="margin:0"><b>0 steps.</b> The network\'s numbers are random, so its moves are random. It drives about aimlessly and only hits the ball by accident.</p>', p: 'Paid for: nothing learned yet.' },
+  chase: { d: '<p style="margin:0"><b>Run rl-selfplay, 462 million steps.</b> It drives straight at the ball every time, from any side, so it often knocks the ball the wrong way.</p>', p: 'Paid for: goals, ball moving toward the goal, every touch, and being close to the ball. Result: 33% of episodes ended in a goal.' },
+  buzz: { d: '<p style="margin:0"><b>Run rl-anneal, 490 million steps.</b> It circles the ball and taps it again and again. Lots of points, few goals.</p>', p: 'Paid for: the same, with the touch reward halved. Result: 157 touches per episode, only 21% ended in a goal.' },
+  score: { d: '<p style="margin:0"><b>Run rl-anneal2, 180 million steps.</b> It drives round to get behind the ball, then pushes it toward the orange goal.</p>', p: 'Paid for: goals and the ball moving toward the goal, tiny weight on closeness, no touch reward. Result: 66% of episodes ended in a goal.' }
+};
+const L = 1.25, GM = 0.3, RB = 0.055, RC = 0.07;
+const rl = { mode: 'score', run: !reduce, t: 0, ep: 0, gb: 0, go: 0, touchSum: 0, epTouch: 0, flash: 0, trail: [] };
+const rlc = document.getElementById('rlc');
+let rlD = null;
+
+function kickoff() {
+  rl.ball = { x: 0, y: rnd(-0.1, 0.1), vx: 0, vy: 0 };
+  rl.blue = { x: -0.85, y: rnd(-0.5, 0.5), h: 0, v: 0, tx: 0, ty: 0, timer: 0, vmax: 0.6, last: -9 };
+  rl.orange = { x: 0.85, y: rnd(-0.5, 0.5), h: Math.PI, v: 0, last: -9, wait: rnd(0.2, 0.6) };
+  rl.t = 0; rl.epTouch = 0; rl.trail = []; rl.theta = rnd(0, 6.28);
+}
+function endEp(who) {
+  rl.ep++; rl.touchSum += rl.epTouch;
+  if (who === 'b') rl.gb++; if (who === 'o') rl.go++;
+  rl.flash = who ? 1 : 0; rl.flashWho = who;
+  kickoff(); stats();
+}
+function stats() {
+  document.getElementById('sEp').textContent = rl.ep;
+  document.getElementById('sB').textContent = rl.gb;
+  document.getElementById('sO').textContent = rl.go;
+  document.getElementById('sT').textContent = rl.ep ? (rl.touchSum / rl.ep).toFixed(1) : '0';
+}
+function drive(c, tx, ty, vmax, dt) {
+  const a = Math.atan2(ty - c.y, tx - c.x), d = wrapA(a - c.h);
+  c.h = wrapA(c.h + clamp(d, -3.4 * dt, 3.4 * dt));
+  const want = vmax * (Math.abs(d) > 1.7 ? 0.35 : 1);
+  c.v += (want - c.v) * Math.min(1, dt * 2.5);
+  c.x = clamp(c.x + Math.cos(c.h) * c.v * dt, -L + 0.06, L - 0.06);
+  c.y = clamp(c.y + Math.sin(c.h) * c.v * dt, -0.94, 0.94);
+}
+function hit(c, who) {
+  const b = rl.ball, dx = b.x - c.x, dy = b.y - c.y, d = Math.hypot(dx, dy);
+  if (d >= RB + RC || d === 0) return;
+  const nx = dx / d, ny = dy / d;
+  const cv = c.v * (Math.cos(c.h) * nx + Math.sin(c.h) * ny);
+  const tx = -ny, ty = nx, bt = b.vx * tx + b.vy * ty;
+  const nv = Math.max(cv * 1.7, 0.35);
+  b.vx = nx * nv + tx * bt * 0.6; b.vy = ny * nv + ty * bt * 0.6;
+  b.x = c.x + nx * (RB + RC); b.y = c.y + ny * (RB + RC);
+  if (rl.t - c.last > 0.25 && who === 'b') rl.epTouch++;
+  c.last = rl.t;
+}
+function blueBrain(dt) {
+  const B = rl.blue, b = rl.ball, m = rl.mode;
+  if (m === 'rand') {
+    B.timer -= dt;
+    if (B.timer <= 0) { B.tx = rnd(-L, L); B.ty = rnd(-0.9, 0.9); B.vmax = rnd(0.2, 0.75); B.timer = rnd(0.3, 0.9); }
+    drive(B, B.tx, B.ty, B.vmax, dt);
+  } else if (m === 'chase') {
+    drive(B, b.x, b.y, 1.0, dt);
+  } else if (m === 'buzz') {
+    rl.theta += 3.6 * dt;
+    drive(B, b.x + Math.cos(rl.theta) * 0.085, b.y + Math.sin(rl.theta) * 0.085, 0.6, dt);
+  } else {
+    aim(B, L + 0.1, 1.05, dt);
+  }
+}
+function aim(C, gx, vmax, dt) {
+  const b = rl.ball;
+  let ux = gx - b.x, uy = -b.y; const n = Math.hypot(ux, uy); ux /= n; uy /= n;
+  const rx = C.x - b.x, ry = C.y - b.y, along = rx * ux + ry * uy, side = Math.abs(rx * -uy + ry * ux);
+  if (along < -0.06 && side < 0.09) drive(C, b.x + ux * 0.2, b.y + uy * 0.2, vmax, dt);
+  else if (along < -0.06) drive(C, b.x - ux * 0.26, b.y - uy * 0.26, vmax, dt);
+  else { const s = (rx * -uy + ry * ux) >= 0 ? 1 : -1; drive(C, b.x - ux * 0.3 - uy * s * 0.3, b.y - uy * 0.3 + ux * s * 0.3, vmax, dt); }
+}
+function rlStep(dt) {
+  rl.t += dt; const b = rl.ball, O = rl.orange;
+  blueBrain(dt);
+  if (rl.t > O.wait) aim(O, -L - 0.1, 0.62, dt);
+  hit(rl.blue, 'b'); hit(O, 'o');
+  b.x += b.vx * dt; b.y += b.vy * dt;
+  const f = Math.pow(0.55, dt); b.vx *= f; b.vy *= f;
+  if (Math.abs(b.y) > 1 - RB) { b.y = Math.sign(b.y) * (1 - RB); b.vy *= -0.8; }
+  if (Math.abs(b.x) > L - RB && Math.abs(b.y) > GM - RB) { b.x = Math.sign(b.x) * (L - RB); b.vx *= -0.8; }
+  if (b.x > L + RB) return endEp('b');
+  if (b.x < -L - RB) return endEp('o');
+  if (rl.t > 20) return endEp(null);
+  if (Math.floor(rl.t * 20) !== rl.lastTrail) { rl.lastTrail = Math.floor(rl.t * 20); rl.trail.push([rl.blue.x, rl.blue.y]); if (rl.trail.length > 50) rl.trail.shift(); }
+}
+function car(x, X, Y, h, col, s) {
+  x.save(); x.translate(X, Y); x.rotate(h);
+  x.fillStyle = 'rgba(0,0,0,.28)'; rrect(x, -s * 1.05 + 2, -s * 0.62 + 3, s * 2.1, s * 1.24, s * 0.3); x.fill();
+  x.fillStyle = col; rrect(x, -s * 1.05, -s * 0.62, s * 2.1, s * 1.24, s * 0.3); x.fill();
+  x.fillStyle = 'rgba(255,255,255,.35)'; rrect(x, -s * 0.2, -s * 0.48, s * 0.75, s * 0.96, s * 0.2); x.fill();
+  x.fillStyle = 'rgba(0,0,0,.35)'; x.fillRect(-s * 1.05, -s * 0.62, s * 0.28, s * 1.24);
+  x.restore();
+}
+function rlDraw() {
+  if (!rlD) return; const { x, W, H } = rlD;
+  const k = Math.min(W / (2 * L + 0.34), H / 2.12), cx = W / 2, cy = H / 2;
+  const P = (a, b) => [cx + a * k, cy + b * k];
+  x.fillStyle = '#173d2a'; x.fillRect(0, 0, W, H);
+  for (let i = 0; i < 10; i++) { x.fillStyle = i % 2 ? '#1f6b45' : '#22744b'; const [sx] = P(-L + i * L / 5, 0); x.fillRect(sx, cy - k, L / 5 * k + 1, 2 * k); }
+  x.strokeStyle = 'rgba(255,255,255,.75)'; x.lineWidth = 2;
+  x.strokeRect(cx - L * k, cy - k, 2 * L * k, 2 * k);
+  x.beginPath(); x.moveTo(cx, cy - k); x.lineTo(cx, cy + k); x.stroke();
+  x.beginPath(); x.arc(cx, cy, 0.25 * k, 0, 7); x.stroke();
+  [[-1, '#2f6bff'], [1, '#ff7a1a']].forEach(([s, c]) => {
+    x.fillStyle = c; const gx = s < 0 ? cx - L * k - 0.15 * k : cx + L * k;
+    x.globalAlpha = rl.flash > 0 && ((s > 0 && rl.flashWho === 'b') || (s < 0 && rl.flashWho === 'o')) ? 0.5 + 0.5 * rl.flash : 0.85;
+    x.fillRect(gx, cy - GM * k, 0.15 * k, 2 * GM * k); x.globalAlpha = 1;
+  });
+  x.fillStyle = 'rgba(120,170,255,.45)';
+  rl.trail.forEach(([a, b], i) => { const [px, py] = P(a, b); x.beginPath(); x.arc(px, py, 1.5 + i / 25, 0, 7); x.fill(); });
+  const b = rl.ball, [bx, by] = P(b.x, b.y);
+  x.fillStyle = 'rgba(0,0,0,.3)'; x.beginPath(); x.ellipse(bx + 3, by + 4, RB * k, RB * k * 0.8, 0, 0, 7); x.fill();
+  const g = x.createRadialGradient(bx - RB * k * 0.4, by - RB * k * 0.4, 1, bx, by, RB * k);
+  g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#b9c2cc'); x.fillStyle = g;
+  x.beginPath(); x.arc(bx, by, RB * k, 0, 7); x.fill();
+  const O = rl.orange, B = rl.blue;
+  car(x, ...P(O.x, O.y), O.h, '#ff7a1a', RC * k); car(x, ...P(B.x, B.y), B.h, '#2f6bff', RC * k);
+  if (rl.flash > 0) {
+    x.font = `700 ${Math.round(clamp(W / 12, 26, 56))}px "Saira Semi Condensed", sans-serif`; x.textAlign = 'center';
+    x.fillStyle = rl.flashWho === 'b' ? '#ffffff' : '#ffd9bd'; x.globalAlpha = rl.flash;
+    x.fillText(rl.flashWho === 'b' ? 'BLUE SCORES' : 'ORANGE SCORES', cx, cy - k * 0.45); x.globalAlpha = 1;
+  }
+}
+function setMode(m) {
+  rl.mode = m; rl.ep = rl.gb = rl.go = rl.touchSum = 0; rl.flash = 0; kickoff(); stats();
+  document.getElementById('mdesc').innerHTML = MODES[m].d;
+  document.getElementById('mpaid').textContent = MODES[m].p;
+  document.querySelectorAll('[data-m]').forEach(bt => bt.setAttribute('aria-pressed', bt.dataset.m === m));
+  rlDraw();
+}
+document.querySelectorAll('[data-m]').forEach(bt => bt.addEventListener('click', () => setMode(bt.dataset.m)));
+const rlPlay = document.getElementById('rlPlay');
+rlPlay.textContent = rl.run ? 'Pause' : 'Play';
+rlPlay.addEventListener('click', () => { rl.run = !rl.run; rlPlay.textContent = rl.run ? 'Pause' : 'Play'; });
+
+/* ---------------- StarCraft step 1: marine ---------------- */
+const WIN = [.188,.111,.211,.278,.381,.263,.111,.150,.158,.167,.222,.286,.300,.368,.150,.263,.200,.400,.350,.409,.333,.478,.400,.350,.381,.538,.667,.500,.455,.263,.421,.560,.733,.545,.625,.630,.821,.806,.700,.794,.875,.794,.750,.947,.939,.962,1,1,1,.985].concat(Array(29).fill(1));
+const LEN = [53.9,57.7,56.5,53.4,51.8,51.3,56.9,53.6,53.4,57.1,55.4,52.2,48.8,50.5,54.5,51.6,54.0,49.6,47.9,48.2,46.6,43.7,49.9,51.0,49.7,38.9,38.2,43.9,45.4,54.1,50.7,42.2,35.4,44.5,41.8,40.2,33.6,30.4,35.0,30.6,30.0,31.5,32.6,25.1,22.3,19.9,18.9,15.6,16.6,15.0,14.4,14.3,14.2,13.7,13.7,12.1,12.6,14.0,11.9,12.6,10.9,11.4,11.6,11.7,10.9,11.2,11.0,11.0,11.9,10.2,11.1,11.0,10.3,11.2,11.1,9.9,10.2,10.0,10.1];
+const prog = document.getElementById('prog'), progv = document.getElementById('progv');
+const mc = document.getElementById('mc'); let mD = null;
+const mar = { run: !reduce, k: 0, acc: 0 };
+function mReset() {
+  let sx, sy, tx, ty;
+  do { sx = rnd(0.1, 0.9); sy = rnd(0.12, 0.88); tx = rnd(0.1, 0.9); ty = rnd(0.12, 0.88); } while (Math.hypot(tx - sx, ty - sy) < 0.45 || Math.hypot(tx - sx, ty - sy) > 0.7);
+  Object.assign(mar, { x: sx, y: sy, px: sx, py: sy, tx, ty, n: 0, path: [[sx, sy]], done: 0, ok: false });
+}
+function mDecide() {
+  const q = clamp((57 - LEN[mar.k]) / 47, 0, 1);
+  let a;
+  if (Math.random() < q) { a = 1 + ((Math.round(Math.atan2(mar.ty - mar.y, mar.tx - mar.x) / (Math.PI / 4)) % 8) + 8) % 8; }
+  else a = Math.floor(Math.random() * 9);
+  mar.px = mar.x; mar.py = mar.y;
+  if (a > 0) { const ang = (a - 1) * Math.PI / 4; mar.x = clamp(mar.x + Math.cos(ang) * 0.06, 0.03, 0.97); mar.y = clamp(mar.y + Math.sin(ang) * 0.06, 0.03, 0.97); }
+  mar.n++; mar.path.push([mar.x, mar.y]);
+  if (Math.hypot(mar.tx - mar.x, mar.ty - mar.y) < 0.055) { mar.done = 1; mar.ok = true; }
+  else if (mar.n >= 60) { mar.done = 1; mar.ok = false; }
+}
+function mStep(dt) {
+  mar.acc += dt;
+  if (mar.done) { if (mar.acc > 1.0) { mar.acc = 0; mReset(); } return; }
+  if (mar.acc > 0.11) { mar.acc = 0; mDecide(); }
+}
+function mDraw() {
+  if (!mD) return; const { x, W, H } = mD, pad = 14, w = W - 2 * pad, h = H - 2 * pad;
+  const P = (a, b) => [pad + a * w, pad + b * h];
+  x.fillStyle = '#20242c'; x.fillRect(0, 0, W, H);
+  x.strokeStyle = 'rgba(255,255,255,.06)'; x.lineWidth = 1;
+  for (let i = 0; i <= 10; i++) { x.beginPath(); x.moveTo(pad + i * w / 10, pad); x.lineTo(pad + i * w / 10, pad + h); x.stroke(); x.beginPath(); x.moveTo(pad, pad + i * h / 10); x.lineTo(pad + w, pad + i * h / 10); x.stroke(); }
+  const [tx, ty] = P(mar.tx, mar.ty), pulse = 1 + 0.12 * Math.sin(performance.now() / 260);
+  x.fillStyle = 'rgba(120,230,140,.18)'; x.beginPath(); x.arc(tx, ty, 0.055 * w * pulse, 0, 7); x.fill();
+  x.strokeStyle = '#7be68c'; x.lineWidth = 3; x.beginPath(); x.arc(tx, ty, 0.055 * w * pulse, 0, 7); x.stroke();
+  x.strokeStyle = 'rgba(120,165,255,.55)'; x.lineWidth = 2; x.setLineDash([4, 4]); x.beginPath();
+  mar.path.forEach(([a, b], i) => { const [px, py] = P(a, b); i ? x.lineTo(px, py) : x.moveTo(px, py); }); x.stroke(); x.setLineDash([]);
+  const t = mar.done ? 1 : clamp(mar.acc / 0.11, 0, 1);
+  const [mx, my] = P(mar.px + (mar.x - mar.px) * t, mar.py + (mar.y - mar.py) * t), r = Math.max(7, 0.028 * w);
+  x.fillStyle = 'rgba(0,0,0,.35)'; x.beginPath(); x.ellipse(mx + 2, my + 3, r, r * 0.8, 0, 0, 7); x.fill();
+  x.fillStyle = '#2f6bff'; x.beginPath(); x.arc(mx, my, r, 0, 7); x.fill();
+  x.strokeStyle = '#cfe0ff'; x.lineWidth = 2; x.stroke();
+  x.font = '600 14px Inter, sans-serif'; x.textAlign = 'left'; x.fillStyle = '#e6ebf2';
+  x.fillText(`Decisions: ${mar.n} / 60`, pad + 8, pad + 20);
+  if (mar.done) { x.fillStyle = mar.ok ? '#7be68c' : '#ffb27a'; x.fillText(mar.ok ? 'Reached it' : 'Time ran out', pad + 8, pad + 40); }
+}
+function chartDraw() {
+  const s = document.getElementById('chs'), W = s.clientWidth, H = s.clientHeight;
+  if (!W || !H) return;
+  const l = 44, r = 14, gap = 34, top = 22, ph = (H - top - gap - 28) / 2, n = WIN.length;
+  const X = i => l + (W - l - r) * i / (n - 1);
+  const p1 = WIN.map((v, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)},${(top + ph * (1 - v)).toFixed(1)}`).join('');
+  const y2 = top + ph + gap;
+  const p2 = LEN.map((v, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)},${(y2 + ph * (1 - v / 60)).toFixed(1)}`).join('');
+  const k = +prog.value, cx = X(k);
+  const ticks = (W < 520 ? [0, 40, 80] : [0, 20, 40, 60, 80]).map(t => { const i = t * 1000 / 1024 - 1; return `<text x="${X(clamp(i, 0, n - 1)).toFixed(1)}" y="${H - 6}" text-anchor="middle">${t}k</text>`; }).join('');
+  s.innerHTML = `
+  <text x="${l}" y="${top - 8}" style="fill:var(--ink);font-weight:600">Reached the spot (% of episodes)</text>
+  <line x1="${l}" x2="${W - r}" y1="${top}" y2="${top}" stroke="var(--line)"/><line x1="${l}" x2="${W - r}" y1="${top + ph}" y2="${top + ph}" stroke="var(--line)"/>
+  <text x="${l - 6}" y="${top + 4}" text-anchor="end">100</text><text x="${l - 6}" y="${top + ph + 4}" text-anchor="end">0</text>
+  <path d="${p1}" fill="none" stroke="var(--blue)" stroke-width="2.5" stroke-linejoin="round"/>
+  <text x="${l}" y="${y2 - 8}" style="fill:var(--ink);font-weight:600">Decisions per episode</text>
+  <line x1="${l}" x2="${W - r}" y1="${y2}" y2="${y2}" stroke="var(--line)"/><line x1="${l}" x2="${W - r}" y1="${y2 + ph}" y2="${y2 + ph}" stroke="var(--line)"/>
+  <text x="${l - 6}" y="${y2 + 4}" text-anchor="end">60</text><text x="${l - 6}" y="${y2 + ph + 4}" text-anchor="end">0</text>
+  <path d="${p2}" fill="none" stroke="var(--orange)" stroke-width="2.5" stroke-linejoin="round"/>
+  <line x1="${cx}" x2="${cx}" y1="${top}" y2="${y2 + ph}" stroke="var(--ink)" stroke-dasharray="3 3"/>
+  <circle cx="${cx}" cy="${top + ph * (1 - WIN[k])}" r="5" fill="var(--blue)"/><circle cx="${cx}" cy="${y2 + ph * (1 - LEN[k] / 60)}" r="5" fill="var(--orange)"/>
+  ${ticks}`;
+}
+function progUpd() {
+  mar.k = +prog.value;
+  progv.textContent = `${((mar.k + 1) * 1024).toLocaleString()} steps (${Math.round(WIN[mar.k] * 100)}% reached, ${LEN[mar.k]} decisions)`;
+  chartDraw();
+}
+prog.addEventListener('input', progUpd);
+
+/* ---------------- StarCraft step 2b: kiting ---------------- */
+const kc = document.getElementById('kc'); let kD = null;
+const ki = { mode: 'kite', run: !reduce };
+function kReset() {
+  Object.assign(ki, { h: { x: 0.5, y: 0.5, hp: 90, cd: 0, dir: 1 }, z: { x: 1.6, y: 0.5, hp: 150, cd: 0 }, shots: [], end: 0, endT: 0, t: 0 });
+}
+function kStep(dt) {
+  dt *= 2; ki.t += dt;
+  const h = ki.h, z = ki.z;
+  if (ki.end) { ki.endT += dt; if (ki.endT > 3) kReset(); return; }
+  const dx = h.x - z.x, dy = h.y - z.y, d = Math.hypot(dx, dy) || 1e-6;
+  const zs = 0.26 * dt; if (d > 0.08) { z.x += dx / d * zs; z.y += dy / d * zs; }
+  z.cd = Math.max(0, z.cd - dt); h.cd = Math.max(0, h.cd - dt);
+  if (d <= 0.09 && z.cd === 0) { h.hp -= 16; z.cd = 0.9; }
+  if (d <= 0.34 && h.cd === 0) { z.hp -= 12; h.cd = 1.25; ki.shots.push({ t: 0.18, x: z.x, y: z.y }); }
+  else if (ki.mode === 'kite' && h.cd > 0 && d < 0.4) {
+    const cxA = h.x - 1, cyA = h.y - 0.5;
+    let tx = -cyA * h.dir, ty = cxA * h.dir; const tn = Math.hypot(tx, ty) || 1; tx /= tn; ty /= tn;
+    let vx = dx / d * 0.65 + tx * 0.75, vy = dy / d * 0.65 + ty * 0.75; const vn = Math.hypot(vx, vy); vx /= vn; vy /= vn;
+    h.x = clamp(h.x + vx * 0.42 * dt, 0.06, 1.94); h.y = clamp(h.y + vy * 0.42 * dt, 0.08, 0.92);
+  } else if (ki.mode === 'kite' && h.cd === 0 && d > 0.34) {
+    h.x -= dx / d * 0.42 * dt; h.y -= dy / d * 0.42 * dt;
+  }
+  ki.shots.forEach(s => s.t -= dt); ki.shots = ki.shots.filter(s => s.t > 0);
+  if (h.hp <= 0) { h.hp = 0; ki.end = 'z'; } else if (z.hp <= 0) { z.hp = 0; ki.end = 'h'; }
+}
+function hpBar(x, X, Y, f, col) { x.fillStyle = 'rgba(0,0,0,.5)'; x.fillRect(X - 20, Y, 40, 6); x.fillStyle = col; x.fillRect(X - 20, Y, 40 * f, 6); }
+function kDraw() {
+  if (!kD) return; const { x, W, H } = kD, k = Math.min(W / 2, H), ox = (W - 2 * k) / 2, oy = (H - k) / 2;
+  const P = (a, b) => [ox + a * k, oy + b * k];
+  x.fillStyle = '#20242c'; x.fillRect(0, 0, W, H);
+  x.fillStyle = 'rgba(255,255,255,.05)';
+  for (let i = 0; i < 40; i++) { const [px, py] = P((i * 0.377) % 2, (i * 0.613) % 1); x.beginPath(); x.arc(px, py, 2 + (i % 3), 0, 7); x.fill(); }
+  const h = ki.h, z = ki.z, [hx, hy] = P(h.x, h.y), [zx, zy] = P(z.x, z.y);
+  x.strokeStyle = 'rgba(120,165,255,.25)'; x.setLineDash([5, 5]); x.beginPath(); x.arc(hx, hy, 0.34 * k, 0, 7); x.stroke(); x.setLineDash([]);
+  ki.shots.forEach(s => { const [sx, sy] = P(s.x, s.y); x.strokeStyle = `rgba(255,190,90,${s.t / 0.18})`; x.lineWidth = 5; x.beginPath(); x.moveTo(hx, hy); x.lineTo(sx, sy); x.stroke(); });
+  x.lineWidth = 2;
+  const rz = Math.max(9, 0.045 * k), rh = Math.max(7, 0.035 * k);
+  x.fillStyle = '#ff7a1a'; x.beginPath(); x.arc(zx, zy, rz, 0, 7); x.fill(); x.strokeStyle = '#ffd9bd'; x.stroke();
+  x.fillStyle = '#2f6bff'; rrect(x, hx - rh * 1.3, hy - rh * 0.8, rh * 2.6, rh * 1.6, 4); x.fill(); x.strokeStyle = '#cfe0ff'; x.stroke();
+  hpBar(x, hx, hy - rh - 14, h.hp / 90, '#5b93ff'); hpBar(x, zx, zy - rz - 14, z.hp / 150, '#ff8a33');
+  x.font = '600 14px Inter, sans-serif'; x.fillStyle = '#e6ebf2'; x.textAlign = 'left';
+  x.fillText('Hellion', ox + 10, oy + 22); x.textAlign = 'right'; x.fillText('Zealot', ox + 2 * k - 10, oy + 22);
+  if (ki.end) {
+    x.textAlign = 'center'; x.font = `700 ${Math.round(clamp(W / 14, 22, 40))}px "Saira Semi Condensed", sans-serif`;
+    x.fillStyle = ki.end === 'h' ? '#9cc0ff' : '#ffb27a'; x.fillText(ki.end === 'h' ? 'Hellion wins' : 'Zealot wins', W / 2, H / 2);
+  }
+}
+document.querySelectorAll('[data-k]').forEach(bt => bt.addEventListener('click', () => {
+  ki.mode = bt.dataset.k; kReset(); ki.run = true;
+  document.querySelectorAll('[data-k]').forEach(b2 => b2.setAttribute('aria-pressed', b2.dataset.k === ki.mode));
+}));
+
+/* ---------------- Ladder ---------------- */
+const STEPS = [
+  ['Phase A: controlling units', [['1', 'One unit, go to a point', 'Movement controls; tests our PPO and plumbing', 'done'], ['2', 'One unit vs one enemy', 'Attacking, then kiting', 'code'], ['3', 'Several units, no enemy', 'Spreading out; one network per unit', 'code'], ['4', 'Squad vs scripted squad', 'Focus fire, pulling back hurt units', 'code'], ['5', 'Squad self-play', 'Opponent pool and Elo, from Rocket League', 'code'], ['6', 'Varied armies', 'Protect healers; know when to retreat', 'code']]],
+  ['Phase B: economy', [['7', 'Workers and income', 'Workers cost now, pay later', ''], ['8', 'Buildings and an army', 'Balance workers against soldiers', '']]],
+  ['Phase C: the full game', [['9', 'Cross the map, destroy a base', 'Attack, retreat, scouting', ''], ['10', 'First match vs built-in AI', 'When to stop building and go', ''], ['11', 'Add the squad controller', 'Do arena fights help in real ones?', ''], ['12', 'Full-game self-play', 'Keep rising without forgetting', '']]]
+];
+document.getElementById('ladder').innerHTML = STEPS.map(([t, list]) => `<div><h3 style="font-size:19px">${t}</h3><ol>${list.map(([n, a, b, st]) => `<li class="${st === 'done' ? 'now' : ''}"><b>${n}. ${a}</b>${st === 'done' ? '<span class="tag t-done">trained</span>' : st === 'code' ? '<span class="tag t-code">scenario written</span>' : ''}<br><span class="mute">${b}</span></li>`).join('')}</ol></div>`).join('');
+
+/* ---------------- Opponent draw ---------------- */
+let draws = [0, 0, 0];
+document.getElementById('draw').addEventListener('click', () => {
+  const r = Math.random(), i = r < 0.7 ? 0 : r < 0.9 ? 1 : 2; draws[i]++;
+  const names = ['the newest checkpoint: an opponent at its own level', 'an older checkpoint: keeps it from forgetting old styles', 'the anchor bot: a fixed yardstick that never changes'];
+  document.querySelectorAll('#pool div').forEach((d, j) => d.classList.toggle('hit', j === i));
+  document.getElementById('drawOut').innerHTML = `Drew <b>${names[i]}</b>.<br><span class="small">So far: ${draws[0]} newest, ${draws[1]} older, ${draws[2]} anchor.</span>`;
+});
+
+/* ---------------- Sizing and animation loop ---------------- */
+const ro = new ResizeObserver(() => { rlD = fit(rlc); mD = fit(mc); kD = fit(kc); rlDraw(); mDraw(); kDraw(); chartDraw(); });
+[rlc, mc, kc, document.getElementById('chs')].forEach(e => ro.observe(e));
+const vis = new Map();
+const io = new IntersectionObserver(es => es.forEach(e => vis.set(e.target, e.isIntersecting)));
+[rlc, mc, kc].forEach(e => io.observe(e));
+kickoff(); setMode('score'); mReset(); kReset(); progUpd();
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (vis.get(rlc) && rl.run) { const sub = 4; for (let i = 0; i < sub; i++) rlStep(dt / sub); rl.flash = Math.max(0, rl.flash - dt * 0.8); rlDraw(); }
+  if (vis.get(mc) && mar.run) { mStep(dt); mDraw(); }
+  if (vis.get(kc) && ki.run) { kStep(dt); kDraw(); }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+prog.addEventListener('input', () => { mar.run = true; mReset(); });
+}
+</script>
+</body>
+</html>
