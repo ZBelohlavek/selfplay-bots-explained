@@ -10,7 +10,9 @@ plain language:
 
 The page has animated demos: the behaviours that different rewards produced in
 Rocket League, the StarCraft step 1 marine scrubbed through its real training
-log, and a kiting fight. The animations are drawings of each behaviour, not
+log, a focus-fire fight and a kiting fight. A step-by-step guide walks
+through every stage of both projects: what is trained, the pass test set
+before training, the signs to watch, and what happened. The animations are drawings of each behaviour, not
 recordings of the real agents. Figures come from the projects' own status notes
 and training logs.
 

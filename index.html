@@ -160,6 +160,28 @@ input[type=range]{width:100%;height:44px;accent-color:var(--blue);margin:0}
 .ladder li.s2{border-color:var(--blue)}
 .t-warn{background:var(--osoft);color:var(--orange)}
 .t-none{background:var(--soft);color:var(--mute)}
+h4{font:600 13px/1.3 Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--blue);margin:0 0 8px}
+button:disabled{opacity:.4;cursor:default;border-color:var(--line)}
+.gtabs{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chips button{min-width:48px;font:700 18px/1 "Saira Semi Condensed",sans-serif;padding:10px 8px 14px;background:var(--bg)}
+.chips .c3{box-shadow:inset 0 -5px 0 var(--blue)}
+.chips .c2{box-shadow:inset 0 -5px 0 var(--orange)}
+.chips .c0{box-shadow:inset 0 -5px 0 var(--line)}
+.chips button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.ghead{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;margin-bottom:18px}
+.ghead h3{font-size:26px;margin:2px 0 0}
+.ghead .tag{vertical-align:middle;font-family:Inter,sans-serif;letter-spacing:0}
+.gbody{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 30px}
+.gbody p{font-size:15px;margin:0 0 10px}
+.gbody ul{margin:0;padding-left:18px;font-size:15px}
+.gbody li{margin-bottom:8px}
+.gbody .pic{margin-bottom:14px;max-width:440px}
+.gbox{border-left:4px solid var(--blue);background:var(--bsoft);border-radius:0 8px 8px 0;padding:10px 12px;font-size:15px;margin-bottom:12px}
+.gbox b{display:block}
+.gfoot{margin-top:14px;justify-content:flex-end}
+.ladder a{color:inherit;text-decoration:underline;text-decoration-color:var(--mute);text-underline-offset:3px}
+.card .more{display:inline-block;margin-top:10px;font-weight:600;font-size:15px}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:15px}
 th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
@@ -171,11 +193,12 @@ dd{margin:2px 0 0;color:var(--mute)}
 footer{border-top:1px solid var(--line)}
 @media(max-width:900px){.hero-top,.stage,.cols,.arch,.ladder{grid-template-columns:minmax(0,1fr)}.cols3{grid-template-columns:minmax(0,1fr)}.loop,.flow{grid-template-columns:repeat(2,minmax(0,1fr))}.loop div::after,.flow div::after{display:none}.minis{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){nav .wrap{flex-wrap:nowrap;overflow-x:auto;gap:16px;scrollbar-width:none}nav a,nav strong{flex:none;white-space:nowrap}nav strong{margin-right:4px}.flow{grid-template-columns:minmax(0,1fr)}.minis{grid-template-columns:repeat(2,minmax(0,1fr))}.net{grid-template-columns:minmax(0,1fr);justify-items:center}.net .arr{transform:rotate(90deg)}nav a{font-size:14px}.loop{grid-template-columns:minmax(0,1fr)}.stats b{font-size:19px}.stats{grid-template-columns:repeat(4,minmax(0,1fr))}.stats button{grid-column:1/-1;min-height:44px}.row{grid-template-columns:7.5em minmax(0,1fr) max-content;font-size:14px}dl{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);font-weight:600;flex:none}.stack td:first-child{justify-content:flex-start;font-weight:600;font-size:15px}.stack td:first-child::before{content:none}.stack td+td{text-align:right}}
+@media(max-width:900px){.gbody{grid-template-columns:minmax(0,1fr)}.ghead h3{font-size:22px}}
 @media(prefers-reduced-motion:reduce){.loop div{animation:none}}
 </style>
 </head>
 <body>
-<nav><div class="wrap"><strong>Self-play bots</strong><a href="#learn">How it learns</a><a href="#selfplay">Self-play</a><a href="#rl">Rocket League</a><a href="#sc2">StarCraft II</a><a href="#compare">Side by side</a><a href="#words">Words</a></div></nav>
+<nav><div class="wrap"><strong>Self-play bots</strong><a href="#learn">How it learns</a><a href="#selfplay">Self-play</a><a href="#rl">Rocket League</a><a href="#sc2">StarCraft II</a><a href="#guide">Step by step</a><a href="#compare">Side by side</a><a href="#words">Words</a></div></nav>
 
 <header class="band"><div class="wrap">
   <div class="hero-top">
@@ -210,13 +233,15 @@ footer{border-top:1px solid var(--line)}
     <div class="card">
       <h3>Rocket League: a working bot, now learning harder skills</h3>
       <div class="seg" aria-hidden="true"><i class="s3"></i><i class="s3"></i><i class="s3"></i><i class="s3"></i><i class="s3"></i><i class="s2"></i><i class="s0"></i></div>
-      <p style="margin:0">Setup, game design, first learning and self-play are done. The best bot beats our scripted yardstick in <b>92%</b> of kickoff games. Now: teaching aerials and boost, and fixing a bias toward the blue side. Still to come: loading it into the real game.</p>
+      <p style="margin:0">Setup, game design, first learning and self-play are done. The best bot beats our scripted yardstick in <b>92%</b> of kickoff games, and it now plays both colours evenly. Training now: a run that also shows it where the ball is about to be. Still to come: loading it into the real game.</p>
+      <a class="more" href="#guide" data-go="rl:0">Every stage, step by step &rarr;</a>
     </div>
     <div class="card">
-      <h3>StarCraft II: steps 1 and 4 of 12 passed, four more in training</h3>
+      <h3>StarCraft II: steps 1 to 9 all run; 1, 4 and 9 passed</h3>
       <div class="seg" id="segSc" aria-hidden="true"></div>
-      <p style="margin:0 0 8px">One marine walks to a spot, shoots a target, and a squad of five now beats the scripted squad in <b>90%</b> of fights. Kiting is training and not winning yet. The full match is blocked on a two-player map.</p>
-      <div class="key"><span><i style="background:var(--blue)"></i>passed</span><span><i style="background:repeating-linear-gradient(135deg,var(--blue) 0 4px,transparent 4px 8px)"></i>training or close</span><span><i style="background:var(--bsoft)"></i>written</span><span><i style="border-color:var(--line)"></i>not built</span></div>
+      <p style="margin:0 0 8px">A marine walks to a spot and shoots a target, a squad of five beats the scripted squad in <b>90%</b> of fights, and an army hunts down hidden buildings. Kiting, mixed armies and the two economy steps have run but not passed yet. The full match is blocked on a two-player map.</p>
+      <div class="key"><span><i style="background:var(--blue)"></i>passed</span><span><i style="background:repeating-linear-gradient(135deg,var(--blue) 0 4px,transparent 4px 8px)"></i>run, not passed yet</span><span><i style="border-color:var(--line)"></i>not built</span></div>
+      <a class="more" href="#guide" data-go="sc:0">Every step, one at a time &rarr;</a>
     </div>
   </div>
 </div></header>
@@ -258,7 +283,7 @@ footer{border-top:1px solid var(--line)}
     </div>
     <div class="card">
       <h3>Drawing the next opponent off the shelf</h3>
-      <p class="small" style="margin:0">Saved copies, oldest on the left. The mix is the one planned for StarCraft step 5: 70% newest, 20% an older copy, 10% the anchor.</p>
+      <p class="small" style="margin:0">Saved copies, oldest on the left. The mix is the one both projects use: 70% newest, 20% an older copy, 10% the anchor.</p>
       <div class="shelf" id="shelf"><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i class="new">newest</i><i class="anc">anchor</i></div>
       <div class="btns"><button id="draw">Draw one</button><button id="draw100">Draw 100</button></div>
       <p id="drawOut" style="margin:12px 0 6px;min-height:3.2em"></p>
@@ -295,7 +320,8 @@ footer{border-top:1px solid var(--line)}
         <li class="win"><span class="when">Run rl-pool2 &middot; 300 million steps</span><h3>First clean self-play run passed the gate</h3><p><b>+535 Elo</b> over the anchor and <b>91.9%</b> wins against it from kickoffs.</p></li>
         <li><span class="when">Late Nov</span><h3>Four deliberate-failure experiments</h3><p>We tried to make self-play break (cycling, forgetting, collapse). None of the predicted failures showed up.</p></li>
         <li class="win"><span class="when">Runs rl-skills, skills2, skills3</span><h3>Teaching aerials and boost</h3><p>Special practice setups taught air touches well, but the skill barely showed up in normal games, and extra boost still is not worth anything to it.</p></li>
-        <li class="bad"><span class="when">2 Dec</span><h3>Blue had an unfair edge</h3><p>The learner always drove the blue car, and the simulator breaks the mirror at the first touch. Fix: the learner now plays orange in half the games. Run skills4 is next.</p></li>
+        <li class="win"><span class="when">Run rl-skills4 &middot; 200 million steps</span><h3>The blue edge is gone</h3><p>The learner had always driven the blue car, and the simulator treats the first touch differently for the two colours. With the learner playing orange in half its games, goals after 400 kickoffs against itself went from 247 blue and 109 orange to 160 and 171. It is as strong as before.</p></li>
+        <li><span class="when">Run rl-skills5 &middot; started 3 Dec</span><h3>Training now: showing it where the ball will be</h3><p>In open play it goes up for only about a quarter of its high-ball chances and misses two times in three. This run adds 12 numbers to what it sees: where the ball will be 0.5, 1, 1.5 and 2 seconds from now.</p></li>
       </ol>
     </div>
     <div>
@@ -334,15 +360,15 @@ footer{border-top:1px solid var(--line)}
       <p class="small" style="margin:0">Run rl-skills2. The bot can do it; it just rarely chooses to in a real game. This is called poor <b>transfer</b>.</p>
     </div>
     <div class="card">
-      <h3>The side-swap bug, measured</h3>
-      <p class="small">The bot playing an exact copy of itself, after kickoffs. A fair mirror should split evenly.</p>
+      <h3>The blue edge, measured and then fixed</h3>
+      <p class="small">The bot against an exact copy of itself, 400 kickoffs. Share of games each colour scored in. A fair mirror splits evenly.</p>
       <div class="bars">
-        <div class="row"><span>Earlier, blue</span><span class="tr"><i style="width:45%;background:var(--blue)"></i></span><b>45%</b></div>
-        <div class="row"><span>Earlier, orange</span><span class="tr"><i style="width:36%;background:var(--orange)"></i></span><b>36%</b></div>
-        <div class="row"><span>Now, blue</span><span class="tr"><i style="width:58%;background:var(--blue)"></i></span><b>58%</b></div>
-        <div class="row"><span>Now, orange</span><span class="tr"><i style="width:27%;background:var(--orange)"></i></span><b>27%</b></div>
+        <div class="row"><span>Before, blue</span><span class="tr"><i style="width:62%;background:var(--blue)"></i></span><b>62%</b></div>
+        <div class="row"><span>Before, orange</span><span class="tr"><i style="width:27%;background:var(--orange)"></i></span><b>27%</b></div>
+        <div class="row"><span>After, blue</span><span class="tr"><i style="width:40%;background:var(--blue)"></i></span><b>40%</b></div>
+        <div class="row"><span>After, orange</span><span class="tr"><i style="width:43%;background:var(--orange)"></i></span><b>43%</b></div>
       </div>
-      <p class="small" style="margin:0">The rest are draws. Because it only ever trained as blue, it got better at blue and worse at orange.</p>
+      <p class="small" style="margin:0">Before: run skills3, which only ever trained as blue. After: run skills4, where the learner drives orange in half its games. The rest are games with no goal.</p>
     </div>
     <div class="card">
       <h3>The lesson that keeps repeating</h3>
@@ -378,7 +404,7 @@ footer{border-top:1px solid var(--line)}
   </div>
 
   <h3 style="margin-top:36px;font-size:26px">Every step run so far, from the real logs</h3>
-  <p>Each small chart is one training run, start to finish. Runs are still going, so this is a snapshot from early on 3 December.</p>
+  <p>Each small chart is one training run, start to finish, drawn from the log the trainer wrote. The big number is the result when it was tested afterwards. All ten ran on 3 December.</p>
   <div class="minis" id="minis"></div>
 
   <div class="cols" style="margin-top:34px">
@@ -407,7 +433,7 @@ footer{border-top:1px solid var(--line)}
 
   <div class="cols" style="margin-top:34px">
     <div>
-      <h3>Step 2b, training now: kiting is not learned yet</h3>
+      <h3>Step 2b, not passed: kiting is half learned</h3>
       <div class="cv sc2 kite"><canvas id="kc" aria-label="Animated hellion fighting a zealot"></canvas></div>
       <div class="modes" style="margin-top:10px" role="group" aria-label="Kiting tactic">
         <button data-k="stand" aria-pressed="false">Stand and shoot</button>
@@ -416,13 +442,13 @@ footer{border-top:1px solid var(--line)}
     </div>
     <div>
       <p>A <span class="b">hellion</span> (fast, shoots from range, fragile) against a <span class="o">zealot</span> (tough, must touch you to hit). Standing still loses. The winning trick is <b>kiting</b>: shoot, drive away while the weapon reloads, turn and shoot again.</p>
-      <p>Nobody tells the bot this trick. The reward only says "damage dealt is good, damage taken is bad, winning is very good". So far it has <b>not</b> found it: after 124,000 decisions it has won 0 fights, though it is losing by less. Our own hand-written kiting script also wins 0 of 30 in this small arena (it gets cornered), so whether the 80% gate can be reached here is a real open question.</p>
+      <p>Nobody tells the bot this trick. The reward only says "damage dealt is good, damage taken is bad, winning is very good". So far it has found <b>half</b> of it: after 251,000 decisions it has won 0 of 300 fights, but it leaves the zealot on 29% health, against 63% for standing still and 37% for our own hand-written kiting script. That script also wins 0 of 30 in this small arena (it gets cornered), so whether the 80% gate can be reached here is a real open question.</p>
       <p class="note">The fight is a drawing with simplified numbers and a roomier arena than the real one.</p>
     </div>
   </div>
 
   <h3 style="margin-top:36px;font-size:26px">The ladder to a full match</h3>
-  <p>A step is finished only when its gate test passes. Steps 10 to 12 are not built yet: they need a two-player map with two bases.</p>
+  <p>A step is finished only when its gate test passes. Steps 1 to 9 have all been run; steps 10 to 12 are not built yet, because they need a two-player map with two bases. Tap a step to open it in the <a href="#guide">step-by-step guide</a>.</p>
   <div class="ladder" id="ladder"></div>
 
   <h3 style="margin-top:36px;font-size:26px">The finished bot is three parts, split by speed</h3>
@@ -434,7 +460,27 @@ footer{border-top:1px solid var(--line)}
   </div>
 </div></section>
 
-<section class="band alt" id="compare"><div class="wrap">
+<section class="band alt" id="guide"><div class="wrap">
+  <h2>Step by step: what we train, and what we look for</h2>
+  <p>Every stage of both projects has the same three parts. First we pick <b>one new skill</b> and decide what earns points. Then, <b>before training</b>, we write down the test that will count as a pass (the <b>gate</b>) and the signs to watch for. Only then do we train and measure. Pick a project and walk through it.</p>
+  <div class="gtabs" role="group" aria-label="Project">
+    <button data-gp="rl" aria-pressed="true">Rocket League: 7 stages</button>
+    <button data-gp="sc" aria-pressed="false">StarCraft II: 13 steps</button>
+  </div>
+  <div class="chips" id="gChips" role="group" aria-label="Steps"></div>
+  <div class="key" style="margin-bottom:16px"><span><i style="border:0;background:var(--blue)"></i>passed or done</span><span><i style="border:0;background:var(--orange)"></i>run but not passed yet, or training now</span><span><i style="border:0;background:var(--line)"></i>not started</span></div>
+  <div class="card" id="gCard">
+    <div class="ghead">
+      <div id="gTitle"></div>
+      <div class="btns"><button data-gn="-1">&larr; Back</button><button data-gn="1">Next &rarr;</button></div>
+    </div>
+    <div class="gbody" id="gBody" aria-live="polite"></div>
+    <div class="btns gfoot"><button data-gn="-1">&larr; Back</button><button data-gn="1">Next &rarr;</button></div>
+  </div>
+  <p class="note">The small pictures are diagrams of each setup, not screenshots. Every number is from the projects' own notes and test runs.</p>
+</div></section>
+
+<section class="band" id="compare"><div class="wrap">
   <h2>Side by side: same idea, very different games</h2>
   <div class="scroll"><table class="stack">
     <thead><tr><th></th><th>Rocket League</th><th>StarCraft II</th></tr></thead>
@@ -445,14 +491,14 @@ footer{border-top:1px solid var(--line)}
       <tr><td data-l="">Menu of moves</td><td data-l="Rocket League">90 per decision</td><td data-l="StarCraft II">21 per unit: stop, 8 directions, attack enemy 1 to 12</td></tr>
       <tr><td data-l="">Learner</td><td data-l="Rocket League">rlgym-learn's PPO, with our bug fix</td><td data-l="StarCraft II">PPO written by us, every line inspectable</td></tr>
       <tr><td data-l="">Runs on</td><td data-l="Rocket League">Linux inside Windows (WSL)</td><td data-l="StarCraft II">Windows</td></tr>
-      <tr><td data-l="">Hardest problem so far</td><td data-l="Rocket League">Designing a reward that means "play well"</td><td data-l="StarCraft II">Size: armies, economy, a 15-minute match. Right now: kiting</td></tr>
-      <tr><td data-l="">Where it stands</td><td data-l="Rocket League">Beats its anchor 92%; working on skills and side balance</td><td data-l="StarCraft II">Steps 1 and 4 of 12 passed; kiting and economy steps in training</td></tr>
+      <tr><td data-l="">Hardest problem so far</td><td data-l="Rocket League">Designing a reward that means "play well"</td><td data-l="StarCraft II">Size: armies, economy, a 15-minute match. Right now: mixed armies, and rewards that arrive minutes after the choice</td></tr>
+      <tr><td data-l="">Where it stands</td><td data-l="Rocket League">Beats its anchor 92% and plays both colours evenly; a ball-prediction run is training</td><td data-l="StarCraft II">Steps 1, 4 and 9 passed; the other steps up to 9 have run without passing; 10 to 12 need a map</td></tr>
     </tbody>
   </table></div>
   <p style="margin-top:16px">Lessons carried from Rocket League into StarCraft: the opponent lives inside the game worker, every bot (learned or scripted) answers the same <code>act()</code> call, check both sides score the same, run the learning-rate-0 test before trusting a statistic, and judge by head-to-head games (300 or more), never by reward curves.</p>
 </div></section>
 
-<section class="band" id="words"><div class="wrap">
+<section class="band alt" id="words"><div class="wrap">
   <h2>Words used on this page</h2>
   <dl>
     <div><dt>Agent / bot</dt><dd>The program that plays. Here, a neural network plus the code that feeds it.</dd></div>
@@ -479,7 +525,7 @@ footer{border-top:1px solid var(--line)}
 </div></section>
 
 <footer class="band"><div class="wrap">
-  <p style="margin:0"><b>Rocket League self-play</b> and <b>StarCraft II self-play</b>, two home projects on one PC with an RTX 4070 Super. Figures are from the projects' own status notes and training logs as of 3 December 2026. The arena animations are drawings that show each behaviour; they are not recordings. Source: <a href="https://github.com/ZBelohlavek/selfplay-bots-explained">github.com/ZBelohlavek/selfplay-bots-explained</a>.</p>
+  <p style="margin:0"><b>Rocket League self-play</b> and <b>StarCraft II self-play</b>, two home projects on one PC with an RTX 4070 Super. Figures are from the projects' own status notes and training logs as of the afternoon of 3 December 2026. The arena animations are drawings that show each behaviour; they are not recordings. Source: <a href="https://github.com/ZBelohlavek/selfplay-bots-explained">github.com/ZBelohlavek/selfplay-bots-explained</a>.</p>
 </div></footer>
 
 <script>
@@ -835,39 +881,250 @@ document.querySelectorAll('[data-f]').forEach(bt => bt.addEventListener('click',
 const STEPS = [
   ['Phase A: controlling units', [
     ['1', 'One unit, go to a point', 'Movement controls; proves our PPO and plumbing work', 'passed', 't-done', 3],
-    ['2', 'One unit vs one enemy', 'Target practice passed; kiting still training', 'half passed', 't-warn', 2],
-    ['3', 'Several units, no enemy', 'Spreading out: 17.1 steps against the script\'s 16.2', 'close', 't-warn', 2],
+    ['2', 'One unit vs one enemy', 'Target practice passed; kiting half learned, 0 wins', 'half passed', 't-warn', 2],
+    ['3', 'Several units, no enemy', 'Spreading out: 17.1 steps against the script\'s 16.2', 'just short', 't-warn', 2],
     ['4', 'Squad vs scripted squad', 'Focus fire: 90% wins against the anchor', 'passed', 't-done', 3],
-    ['5', 'Squad self-play', 'Opponent pool and Elo, carried over from Rocket League', 'written', 't-code', 1],
-    ['6', 'Varied armies', 'Protect healers; know when to retreat', 'written', 't-code', 1]]],
+    ['5', 'Squad self-play', '96% against the anchor; all the gain came early', 'half passed', 't-warn', 2],
+    ['6', 'Varied armies', 'Mixed armies with healers: loses to the simple script', 'not passed', 't-warn', 2]]],
   ['Phase B: economy', [
-    ['7', 'Workers and income', 'Workers cost money now and pay it back later', 'training', 't-warn', 2],
-    ['8', 'Buildings and an army', 'Balance workers against soldiers', 'training', 't-warn', 2]]],
+    ['7', 'Workers and income', 'Has not learned that workers pay for themselves', 'not passed', 't-warn', 2],
+    ['8', 'Buildings and an army', '61 marines to the script\'s 53, but only when picking by chance', 'learned, not firm', 't-warn', 2]]],
   ['Phase C: the full game', [
-    ['9', 'Find and destroy a base', 'Mini version in the small arena, with fog hiding buildings', 'written', 't-code', 1],
+    ['9', 'Find and destroy a base', 'Mini version: finds 3 hidden buildings as fast as the script', 'passed', 't-done', 3],
     ['10', 'First match vs built-in AI', 'When to stop building and go', 'needs a map', 't-none', 0],
     ['11', 'Add the squad controller', 'Do arena fights help in real ones?', 'not built', 't-none', 0],
     ['12', 'Full-game self-play', 'Keep rising without forgetting', 'not built', 't-none', 0]]]
 ];
-document.getElementById('ladder').innerHTML = STEPS.map(([t, list]) => `<div><h3 style="font-size:19px">${t}</h3><ol>${list.map(([n, a, b, tag, tc, st]) => `<li class="${st === 3 ? 'now' : st === 2 ? 's2' : ''}"><b>${n}. ${a}</b><span class="tag ${tc}">${tag}</span><br><span class="mute">${b}</span></li>`).join('')}</ol></div>`).join('');
+document.getElementById('ladder').innerHTML = STEPS.map(([t, list]) => `<div><h3 style="font-size:19px">${t}</h3><ol>${list.map(([n, a, b, tag, tc, st]) => `<li class="${st === 3 ? 'now' : st === 2 ? 's2' : ''}"><a href="#guide" data-go="sc:${n < 3 ? n - 1 : n}"><b>${n}. ${a}</b></a><span class="tag ${tc}">${tag}</span><br><span class="mute">${b}</span></li>`).join('')}</ol></div>`).join('');
 document.getElementById('segSc').innerHTML = STEPS.flatMap(p => p[1]).map(st => `<i class="s${st[5]}"></i>`).join('');
 
 /* ---------------- Small charts from the real logs ---------------- */
 const K2A = [0,0,.059,0,.062,.059,.211,.5,.619,.909,.96].concat(Array(29).fill(1));
-const R2B = [-1.74,-1.72,-1.67,-1.65,-1.62,-1.61,-1.64,-1.60,-1.59,-1.57,-1.54,-1.52,-1.51,-1.50,-1.48,-1.48,-1.47,-1.47,-1.46,-1.46,-1.46,-1.46,-1.46,-1.46,-1.46,-1.45,-1.45,-1.45,-1.44,-1.45];
+const R2B = [-1.73,-1.69,-1.64,-1.61,-1.62,-1.59,-1.56,-1.52,-1.5,-1.48,-1.48,-1.47,-1.46,-1.46,-1.46,-1.46,-1.46,-1.45,-1.44,-1.44,-1.42,-1.4,-1.34,-1.33,-1.32,-1.32,-1.32,-1.32,-1.3,-1.31,-1.3,-1.3,-1.3,-1.3,-1.29,-1.29,-1.29,-1.29,-1.29,-1.29];
+const W5 = [.54,.6,.62,.56,.65,.57,.55,.56,.54,.66,.65,.6,.59,.58,.58,.59,.56,.59,.55,.55,.47,.6,.57,.54,.63,.58,.57,.56,.6,.6,.59,.54,.56,.52,.6,.61,.57,.56,.58,.56];
+const W6 = [.43,.49,.43,.44,.48,.46,.5,.5,.55,.51,.5,.47,.48,.47,.56,.62,.53,.53,.47,.48,.45,.44,.45,.51,.55,.54,.57,.51,.54,.5,.5,.46,.47,.56,.5,.44,.53,.49,.44,.51];
+const M7 = [4598,4579,4621,4584,4583,4578,4562,4566,4577,4568,4562,4577,4577,4581,4582,4625,4610,4638,4650,4646,4641,4646,4666,4640,4634,4635,4658,4652,4682,4675,4670,4650,4688,4544,4603,4536,4490,4526,4657,4622];
+const M8 = [46.2,49.7,49.9,50.8,50,49.8,49.2,50.2,51.9,52.9,54.7,56.9,56.7,57,54.1,51.4,53.4,53.6,54.6,53.9,53.1,53.7,54.7,54.9,56,57.8,58.1,58.7,58.5,58.3,58.9,59.5,59.7,60,59.2,59.5,59.2,59.2,59.2,60.5];
+const L9 = [44.1,46.4,45.4,42.1,39.5,42,38.6,39.1,37.9,35.4,36.9,36,35.5,37,36.8,34.6,34.9,34.8,34.8,34.1,34.9,33.9,34.1,33.7,34.1,34.8,34.9,35.3,35.4,34.6,34.9,33.9,33.9,34.2,34.6,33.9,34.2,33.8,33.5,33.9];
 const L3 = [80,76.4,72.4,71.5,77.4,73.7,71.5,71.2,68.6,68.7,75,74.1,64.4,72.5,61.2,66.2,62.4,58.5,67,54.8,48.4,57.6,40.9,48.2,37.5,39.5,42.2,42.1,40.3,38.7,39.5,34.7,34.8,31.1,32,28.7,30.3,27.3,23.6,24.3,23.7,22.1,25.3,21.7,23.5,24.5,21.7,22.6,22.1,21.8,20.2,20.6,20.7,20.7,21.6,22,19.5,17.7,20.7];
 const W4 = [0,0,0,.04,.13,.26,.38,.53,.64,.73,.67,.77,.72,.78,.79,.81,.79,.83,.83,.81,.87,.83,.85,.87,.90,.89,.90,.86,.90,.88,.88,.89,.86,.87,.86,.81,.86,.84,.89,.88,.87,.81,.77,.73,.78,.78,.80,.78,.77];
 const MINI = [
   ['Step 1: walk to a spot', '100%', 'of trips reach the spot', 'passed', 't-done', WIN, 0, 1, 81],
   ['Step 2a: shoot a target', '100%', 'kills, as fast as the script', 'passed', 't-done', K2A, 0, 1, 41],
-  ['Step 2b: kiting', '0%', 'wins; reward creeping up', 'not learned yet', 't-warn', R2B, -1.8, -1.4, 124],
-  ['Step 3: five marines spread out', '18.6', 'decisions a round, down from 80', 'just short of the script', 't-warn', L3, 0, 80, 121],
-  ['Step 4: focus fire', '90%', 'wins when tested; chart is training', 'passed', 't-done', W4, 0, 1, 251]
+  ['Step 2b: kiting', '0%', 'wins; reward rose, then went flat', 'half learned', 't-warn', R2B, -1.8, -1.2, 251],
+  ['Step 3: five marines spread out', '17.1', 'steps when tested; the script takes 16.2', 'just short', 't-warn', L3, 0, 80, 121],
+  ['Step 4: focus fire', '90%', 'wins when tested; chart is training', 'passed', 't-done', W4, 0, 1, 251],
+  ['Step 5: squad self-play', '96%', 'against the anchor; chart is wins against its own copies', 'half passed', 't-warn', W5, 0, 1, 251],
+  ['Step 6: varied armies', '0.3%', 'wins on armies it had not seen', 'not passed', 't-warn', W6, 0, 1, 251],
+  ['Step 7: workers and income', '4,458', 'minerals by chance; the script gets 4,867', 'not passed', 't-warn', M7, 2887, 4867, 160],
+  ['Step 8: buildings and an army', '61', 'marines by chance; the script makes 53', 'learned, not firm', 't-warn', M8, 40, 62, 242],
+  ['Step 9: find hidden buildings', '99%', 'found all three, as fast as the script', 'passed', 't-done', L9, 30, 48, 60]
 ];
 document.getElementById('minis').innerHTML = MINI.map(([t, v, l, tag, tc, d, lo, hi, ks]) => {
   const path = d.map((y, i) => `${i ? 'L' : 'M'}${(100 * i / (d.length - 1)).toFixed(1)},${(38 - 36 * (y - lo) / (hi - lo)).toFixed(1)}`).join('');
   return `<div><strong>${t}</strong><svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><line x1="0" x2="100" y1="39" y2="39" stroke="var(--line)" vector-effect="non-scaling-stroke"/><path d="${path}" fill="none" stroke="var(--${tc === 't-done' ? 'blue' : 'orange'})" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg><b>${v}</b><span>${l}</span><em>${ks}k decisions</em><span class="tag ${tc}">${tag}</span></div>`;
 }).join('');
+
+/* ---------------- Step-by-step guide ---------------- */
+const GUIDE = {
+  rl: { name: 'Rocket League', unit: 'Stage', bg: 'rl', steps: [
+    { n: '0', t: 'Budget and target', tag: 'done', tc: 't-done', st: 3,
+      pic: [['big', '30,000', 'steps a second, the estimate']], alt: 'The estimate: about 30,000 game steps a second',
+      train: `<p>Nothing is trained in this stage. We work out how fast this PC can run the game, pick a target it can really reach in days (a solid 1v1 player on the ground, not aerial tricks or team play), and write down three ways we expect the bot to cheat the reward.</p>`,
+      gate: `A one-page plan: a speed estimate, a target that is a number, and the three predicted cheats.`,
+      watch: [`The target has to be a number, or the project never ends. Ours: 300 Elo points above a simple scripted ball chaser, and more than 80% wins against it.`, `The speed estimate is checked in stage 1. If it is far off, the plan is redone.`],
+      got: `<p><b>Done.</b> The measured speed, about 30,000 steps a second, landed inside the estimate. Two reward cheats did turn up later, in stage 3: chasing the ball, and tapping it over and over.</p>` },
+    { n: '1', t: 'Setting up the game', tag: 'done', tc: 't-done', st: 3, bg: 'sc',
+      pic: [['fields'], ['l', 100, 103, '24 copies of the game at once']], alt: 'Twenty-four small pitches side by side: 24 copies of the game running at once',
+      train: `<p>Still no training. We build the game the bot will play: the RocketSim physics library wrapped by RLGym, with no graphics, and prove it behaves before any learning is switched on.</p>`,
+      gate: `20,000 random moves without a crash, the speed measured, and four sanity checks passed.`,
+      watch: [`Random driving sometimes earns a reward. If it never does, the reward is not connected.`, `Random driving almost never scores. If it scores often, the reward is measuring something other than skill.`, `Every number the bot sees changes during a game. One that never moves is a dead input.`, `The numbers stay small, roughly under 10. Raw pitch positions run into the thousands and would swamp the network.`],
+      got: `<p><b>Done.</b> About 30,000 steps a second across 24 copies of the game. One surprise: the training library would not run on Windows, so training happens in Linux inside Windows (WSL).</p>` },
+    { n: '2', t: 'Designing what it sees, does and is paid for', tag: 'done', tc: 't-done', st: 3,
+      pic: [['g', 'r', 'o'], ['a', 55, 72, 110, 52], ['A', 110, 52, 196, 55], ['c', 55, 72, 'b', -20], ['o', 110, 52], ['l', 66, 96, 'car toward ball'], ['l', 152, 38, 'ball toward goal']], alt: 'A car, a ball and a goal with the two reward hints drawn as arrows',
+      train: `<p>Still no training, but most of the thinking goes here. We fix what the bot sees (172 numbers), what it can do (a menu of 90 moves, 15 choices a second), which starting positions it practises from, and the reward.</p>`,
+      paid: `a goal is the big prize. Small hints on every step (ball moving toward the goal, car moving toward the ball) help it get started.`,
+      gate: `The reward runs, each part of it is logged on its own, and the small hints add up to less than one goal over an episode.`,
+      watch: [`Log every part of the reward separately. When behaviour turns strange, that shows which part is being farmed.`, `From an easy start (ball beside an open net) random driving must score sometimes. If it never does, the first lesson is too hard.`, `Speed stays within 20% of stage 1. A slow reward function costs every later run.`],
+      got: `<p><b>Done.</b> The first guessed weights for the two hints were 25 to 150 times too small and would have done nothing, so they were measured instead of guessed.</p>` },
+    { n: '3', t: 'First learning', tag: 'done', tc: 't-done', st: 3,
+      pic: [['g', 'l', 'b'], ['g', 'r', 'o'], ['c', 58, 64, 'b', -10], ['c', 150, 36, 'o', 165], ['o', 104, 55], ['l', 100, 100, 'one network drives both cars']], alt: 'A blue car and an orange car on a pitch, both driven by the same network',
+      train: `<p>The first real training, with PPO. One network drives both cars. It climbs two rungs: touch the ball at all, then score, first from easy starts and then from random ones.</p>`,
+      paid: `a goal 6, ball moving toward the goal, and at first each touch and being close to the ball.`,
+      gate: `Scores from easy starts in more than 70% of episodes, scores clearly more than random driving from random starts, and does not look like a pure ball chaser when watched.`,
+      watch: [`The share of episodes that end in a goal. It is never paid as a hint, so it stays comparable when the reward changes.`, `Touches climbing while goals stay flat: it is farming a hint instead of scoring.`, `Entropy falling smoothly. A sudden drop means it has locked onto a shortcut.`, `Watch it play. Numbers say it improved; watching says how.`],
+      got: `<p><b>Done, on the third run.</b> Run 1 (462 million steps): 33% of episodes ended in a goal, but it was a ball chaser. Run 2: lowering the touch reward made things worse, 157 touches an episode and 21% goals. Run 3: with the touch reward removed, 66%, and episodes got 23% shorter.</p>` },
+    { n: '4', t: 'Self-play', tag: 'passed', tc: 't-done', st: 3,
+      pic: [['g', 'l', 'b'], ['g', 'r', 'o'], ['c', 55, 62, 'b', 0], ['c', 145, 50, 'o', 180], ['o', 100, 56], ['l', 55, 86, 'learner'], ['l', 145, 30, 'older copy']], alt: 'The learner in the blue car plays an older copy of itself in the orange car',
+      train: `<p>The learner now drives one car. The other car is an opponent drawn from a pool: 70% the newest saved copy, 20% an older copy, 10% the anchor (a scripted ball chaser that never changes).</p>`,
+      paid: `the same as the last run of stage 3: a goal 6, ball toward goal 0.25, car toward ball 0.008.`,
+      gate: `300 Elo points above the anchor and more than 80% wins against it; a late copy beats a middle and an early copy; the goal rate does not fall; blue and orange score within 5% of each other.`,
+      watch: [`The training win rate means little here. Against copies of itself it should sit near half however good it gets.`, `Rate copies by head-to-head games from kickoffs, 400 to 1,000 each.`, `A late copy losing to an early one would mean forgetting, or styles beating each other in a circle.`, `Check the test as well as the bot. Our first test used starts where the anchor could tap the ball straight in, which hid the progress.`],
+      got: `<p><b>Passed</b> with run rl-pool2 (300 million steps): +535 Elo and 91.9% wins, and the final copy beat the 150-million and 50-million-step copies.</p><p>Four runs that tried to make self-play break (newest copy only, tiny pools) did not break it. Found on the way: a bug in the training library that had been spoiling about half of PPO's stored numbers.</p>` },
+    { n: '4+', t: 'Extra skills: high balls, boost, both colours', tag: 'training now', tc: 't-warn', st: 2,
+      pic: [['s', 128, 94], ['a', 62, 90, 128, 28], ['c', 62, 90, 'b', -42], ['o', 128, 28], ['l', 164, 31, 'high ball']], alt: 'A car on the ground and a ball high in the air above it',
+      train: `<p>Not in the original plan. Self-play continues, but some games start from special practice positions: the ball in the air, a boost race, a ball on the wall, the middle of a game.</p><p>Run 4 also made the learner play orange in half its games. Run 5 adds 12 numbers to what it sees: where the ball will be 0.5, 1, 1.5 and 2 seconds from now.</p>`,
+      paid: `the same goal reward, plus rewards for touching a high ball and for collecting boost.`,
+      gate: `The skill has to show up in ordinary kickoff games, not only in the practice setup, and the new copy must not be weaker than the old one over 2,400 head-to-head games.`,
+      watch: [`Transfer: how often it touches a high ball in the practice setup against how often in a real game.`, `Of its chances to go up for a high ball, how many it takes, and how many of those connect.`, `Against an exact copy of itself, blue and orange should score equally.`, `How it spends boost: the average in the tank, and the time spent empty.`],
+      got: `<p><b>Partly there; run 5 is training now.</b> In the practice setup, first touches on a high ball went from 7&ndash;8% to 80&ndash;87%, but in real games only from 0.9% to 1.7%. Boost habits did not change: the tank is empty about three quarters of the time.</p><p>Run 4 removed the blue edge (goals after 400 kickoffs against itself: 247 blue to 109 orange before, 160 to 171 after) and is as strong as before. In open play it still goes up for only about a quarter of high-ball chances and connects on about a third of those, which is what run 5 is aimed at.</p>` },
+    { n: '5', t: 'Final testing, and playing it in the real game', tag: 'not started', tc: 't-none', st: 0,
+      pic: [['g', 'l', 'b'], ['g', 'r', 'o'], ['c', 55, 62, 'b', 0], ['c', 145, 52, 'o', 180], ['o', 100, 57], ['l', 55, 86, 'frozen bot'], ['l', 128, 28, "the game's own bots, then you"]], alt: 'The finished bot in the blue car against the game\'s built-in bots and then a person',
+      train: `<p>Nothing new is trained. The finished network is frozen, tested properly, then loaded into real Rocket League through RLBot so a person can play against it.</p>`,
+      gate: `Tested against five kinds of opponent, 500 or more games each where it can be automated; the bot running in the real game; and a written report that lists its limits.`,
+      watch: [`The ladder of opponents: random driving, the scripted ball chaser, our own earlier copies, the game's built-in bots, and a person.`, `The built-in bots matter most. They are the only opponent we did not write, so we cannot have tuned against them by accident.`, `Playing it yourself shows what no number does: the habits it has and the tricks it falls for.`],
+      got: `<p><b>Not started.</b> The run 4 bot is the one being carried forward, because it is as strong as any other and plays both colours.</p>` }
+  ] },
+  sc: { name: 'StarCraft II', unit: 'Step', bg: 'sc', steps: [
+    { n: '1', t: 'One marine walks to a spot', tag: 'passed', tc: 't-done', st: 3,
+      pic: [['t', 152, 38], ['a', 42, 62, 152, 38], ['m', 42, 62], ['l', 42, 84, 'marine'], ['l', 152, 62, 'target spot']], alt: 'One marine and a target spot, with an arrow from the marine to the spot',
+      train: `<p>The movement controls: eight directions and stop. It is the smallest job that uses every part we wrote (the link to the game, the PPO learner, saving, testing), so a bug in any of them shows up cheaply.</p>`,
+      paid: `+1 for arriving, up to +1 for closing the distance, a tiny cost for every decision, &minus;0.5 for running out of time.`,
+      gate: `Over 300 tries, reach the spot at least 95% of the time, in no more than 1.15 times the steps of a script that walks straight there (7.8 steps).`,
+      watch: [`Entropy starts at 2.197, which is nine moves all equally likely. Any other start would mean the blocked moves are not being blocked.`, `With learning switched off, "how much did it change" must read exactly 0.`, `A win rate stuck near 0.2 means it only arrives by luck. Then check the reward code before blaming the learner.`],
+      got: `<p><b>Passed.</b> 300 of 300, in 8.4 steps (1.08 times the script). It took 81,000 decisions, about 4 minutes.</p>` },
+    { n: '2a', t: 'Shoot a target', tag: 'passed', tc: 't-done', st: 3,
+      pic: [['A', 45, 55, 150, 55], ['m', 45, 55], ['e', 150, 55, 4], ['l', 45, 78, 'marine'], ['l', 150, 78, 'harmless worker']], alt: 'A marine shooting at an enemy worker that does not fight back',
+      train: `<p>That the attack control exists, and that using it on an enemy is good. Nothing more. The enemy is a worker that never fights back, so the only way to fail is to not attack.</p>`,
+      paid: `the share of the enemy's health removed, +1 for the kill, &minus;1 for running out of time.`,
+      gate: `Kill the worker in at least 95% of 300 tries.`,
+      watch: [`The yardstick is a script that attacks the nearest enemy: 22 steps, which is how long one marine needs to walk into range and shoot a worker dead.`, `Entropy falling close to 0 means the network has become sure of its move.`],
+      got: `<p><b>Passed.</b> 300 of 300 kills in 22.1 steps, against the script's 22.2. Training took under two minutes and entropy fell to 0.03.</p>` },
+    { n: '2b', t: 'Kiting (hit and run)', tag: 'not passed', tc: 't-warn', st: 2,
+      pic: [['a', 55, 52, 6, 52], ['A', 55, 52, 125, 52], ['c', 55, 52, 'b', 180], ['e', 125, 52, 7], ['l', 50, 78, 'hellion (fast)'], ['l', 140, 78, 'zealot (must touch)']], alt: 'A hellion firing at a zealot and driving away from it',
+      train: `<p>Hit and run: shoot, drive away while the weapon reloads, turn and shoot again. A fast hellion fights a zealot that has to touch it to hurt it. This is the first step where giving something up now (a moment of shooting) pays off later (not being hit).</p>`,
+      paid: `damage dealt minus damage taken, +1 for a win, &minus;1 for a loss, &minus;0.5 for running out of time. The zealot's shield growing back counts against us, so hit-wait-hit earns nothing.`,
+      gate: `Win at least 80% of 300 fights.`,
+      watch: [`The tell-tale number is the enemy's health left. Standing still and shooting leaves the zealot on 63%. Anything lower means extra shots are landing.`, `Timeouts rising is the running-away trap: a hellion that only flees never loses and never wins.`, `No script passes this gate either, so nobody has shown it can be reached in this small arena.`],
+      got: `<p><b>Not passed, but half learned.</b> 0 wins in 300 after 251,000 decisions. Yet the zealot is left on 29% health, against 63% for stand-and-shoot and 37% for our hand-written kiting script, and the hellion lives twice as long.</p><p>Next to try: a decision twice as often, an easier enemy first, or a bigger arena. Steps 4 to 9 do not need kiting.</p>` },
+    { n: '3', t: 'Five marines, five spots', tag: 'just short', tc: 't-warn', st: 2,
+      pic: [['t', 95, 20], ['t', 160, 40], ['t', 112, 58], ['t', 172, 90], ['t', 85, 94], ['a', 28, 18, 95, 20], ['a', 28, 36, 160, 40], ['a', 28, 55, 112, 58], ['a', 28, 74, 172, 90], ['a', 28, 92, 85, 94], ['m', 28, 18], ['m', 28, 36], ['m', 28, 55], ['m', 28, 74], ['m', 28, 92]], alt: 'Five marines each heading to a different target spot',
+      train: `<p>Controlling a group. The same network now runs five times each decision, once per marine, and each copy can see where its friends are. The lesson is spreading out: five marines running to the same spot wasted four trips.</p>`,
+      paid: `one reward shared by the whole team: +0.2 for each spot collected, and a little for the nearest marine closing in on each spot that is left.`,
+      gate: `Over 300 tries, collect all five spots in fewer steps than a script where every marine walks to its own nearest spot (16.2 steps).`,
+      watch: [`This yardstick is hard to beat. Matching it shows the plumbing works; beating it needs the marines to really use their friends' positions.`, `All five running to one spot means the friend information is not being used.`],
+      got: `<p><b>Just short.</b> All five collected in 299 of 300 tries, in 17.1 steps against the script's 16.2. It was still improving when the run ended, so the next try is a longer run. The fight steps do not depend on this one.</p>` },
+    { n: '4', t: 'Squad against a scripted squad', tag: 'passed', tc: 't-done', st: 3,
+      pic: [['A', 50, 22, 150, 55], ['A', 50, 38, 150, 55], ['A', 50, 55, 150, 55], ['A', 50, 72, 150, 55], ['A', 50, 88, 150, 55], ['m', 50, 22], ['m', 50, 38], ['m', 50, 55], ['m', 50, 72], ['m', 50, 88], ['e', 150, 22], ['e', 150, 38], ['e', 150, 55], ['e', 150, 72], ['e', 150, 88], ['l', 50, 105, 'learner'], ['l', 150, 105, 'anchor script']], alt: 'Five blue marines all shooting the same one of five orange marines',
+      train: `<p>Focus fire. Five marines who all shoot the same enemy kill it in about a second, and a dead marine stops shooting back. The enemy squad is the anchor: a script where each marine shoots whoever is closest.</p>`,
+      paid: `one team reward: damage dealt minus damage taken, +1 for a win, &minus;1 for a loss or for running out of time.`,
+      gate: `Beat the anchor in at least 80% of 300 fights.`,
+      watch: [`Two yardsticks first: the anchor against itself scores 50% (the fairness check), and a hand-written focus-fire script scores 78%.`, `Our health left at the end is the focus-fire meter. A coin-flip fight ends with the winner on about 7%.`, `Timeouts must stay at zero. If they appear, the squad is avoiding the fight to avoid damage.`, `The same score from the left side and the right side.`],
+      got: `<p><b>Passed.</b> 84% picking by chance and 90% taking its best move, with 18% health left. That beats the hand-written focus-fire script, so it learned something beyond "everyone shoot the weakest".</p><p>The left-and-right check caught a real bug here: units were being numbered differently for each side.</p>` },
+    { n: '5', t: 'Squad self-play', tag: 'half passed', tc: 't-warn', st: 2,
+      pic: [['m', 50, 22], ['m', 50, 38], ['m', 50, 55], ['m', 50, 72], ['m', 50, 88], ['e', 150, 22], ['e', 150, 38], ['e', 150, 55], ['e', 150, 72], ['e', 150, 88], ['l', 50, 105, 'learner'], ['l', 150, 105, 'older copy of itself']], alt: 'Five blue marines facing five orange marines controlled by an older copy of the same network',
+      train: `<p>Beating opponents that also focus fire. The fight is the same as step 4; only the enemy changes: 70% the newest saved copy of the network, 20% an older copy, 10% the anchor. The enemy side is shown a mirrored arena, so one network can play both sides.</p>`,
+      paid: `the same as step 4.`,
+      gate: `Two halves. Later copies beat earlier ones on the Elo ladder, and the win rate against the anchor has not dropped below step 4's.`,
+      watch: [`The training win rate should sit near 50%, because the enemy is itself. A reading of 76% is what exposed a bug.`, `Run the left-and-right check before believing any other number.`, `"Beats the anchor more often" does not mean "is the better player". That is why the ladder has several opponents on it.`],
+      got: `<p><b>Half passed.</b> 96% against the anchor (step 4: 84%) and 74% against step 4's network. On the ladder every step 5 copy is about 170 points above step 4, but the four copies are level with each other, so the gain all came in the first 60,000 decisions.</p><p>The first run was thrown away: the pool was picking the wrong "newest" copy. Next: add the hand-written focus-fire script to the pool, because it is still about level with the network and the network never meets it in training.</p>` },
+    { n: '6', t: 'Armies it has never seen', tag: 'not passed', tc: 't-warn', st: 2,
+      pic: [['l', 100, 10, 'different armies every fight'], ['m', 38, 28, 4], ['m', 38, 44, 4], ['m', 38, 62, 7], ['m', 38, 82, 4], ['m', 58, 36, 4], ['h', 60, 60, 'b'], ['m', 58, 86, 7], ['e', 150, 24, 4], ['e', 150, 40, 7], ['e', 150, 58, 4], ['e', 150, 74, 4], ['e', 150, 92, 7], ['e', 170, 32, 4], ['e', 170, 50, 4], ['e', 170, 68, 4], ['h', 130, 52, 'o']], alt: 'Two mixed armies of different sizes, each with small marines, larger marauders and a healer',
+      train: `<p>Fighting battles it has not met before. Every fight both armies are drawn at random: 3 to 10 units a side, mostly marines, some tougher marauders, sometimes a flying healer (a medivac). Self-play with the pool again, starting from step 5's network.</p>`,
+      paid: `the same as step 4.`,
+      gate: `Beat the anchor in at least 70% of 300 fights on armies held back from training: 11 or 12 a side, bigger than anything it trained on.`,
+      watch: [`Test on what it did not train on. A good score on familiar armies proves little.`, `Yardsticks on the held-back armies: the anchor against itself 52%, the focus-fire script 85%.`, `Killing the healer first would show it is using the "this one is a healer" number.`, `Entropy should fall as it settles on what to do.`],
+      got: `<p><b>Failed, and not close.</b> 1 win in 300 on the held-back armies. Even on the army sizes it trained on it wins 39%, against 42% before this step's training, so 250,000 decisions changed nothing. Entropy jumped to about 1.1 at the start and stayed there: it became unsure and never settled.</p><p>The five-against-five skill does not carry over. First thing to do: watch five fights at human speed to rule out a bug with healers or marauders.</p>` },
+    { n: '7', t: 'Workers and income', tag: 'not passed', tc: 't-warn', st: 2,
+      pic: [['B', 45, 55, 26, 'b'], ['x', 150, 22], ['x', 162, 38], ['x', 167, 55], ['x', 162, 72], ['x', 150, 88], ['m', 82, 46, 3], ['m', 104, 52, 3], ['m', 128, 44, 3], ['m', 96, 66, 3], ['m', 124, 68, 3], ['l', 45, 86, 'command centre'], ['l', 112, 30, 'workers'], ['l', 150, 104, 'minerals']], alt: 'A command centre, a line of mineral patches and workers going between them',
+      train: `<p>The first rule of the economy: a worker costs 50 minerals now and pays that back, and more, over the next few minutes. A learned <b>strategist</b> picks from a short menu every 1.4 seconds (do nothing, train a worker, build a supply depot) and a scripted <b>executor</b> does the clicking. Choices it cannot afford are blocked.</p>`,
+      paid: `minerals gathered. Nothing else.`,
+      gate: `Over 10 games, taking its best move, gather at least as much as a script that always builds workers: 4,867 minerals.`,
+      watch: [`The floor: doing nothing at all gathers 2,887.`, `The catch: an untrained network already scores about 4,600, because picking at random among the allowed choices is close to "train a worker whenever you can". So this step is about not getting worse, then finding the last few percent.`, `The payoff is late. The cost of a worker is felt now and the benefit trickles in for minutes, so a learner that looks only a short way ahead sees the cost and never the benefit.`],
+      got: `<p><b>Not passed.</b> The first run got worse, from 4,600 down to 2,900. The second, with a smaller learning rate and a much longer look-ahead, held steady but learned nothing: 4,458 picking by chance, and 2,885 taking its best move, which is the score for doing nothing.</p><p>"Do nothing" is still its favourite choice at every moment. Next: pay only for minerals above the do-nothing amount, or add a small reward for each worker built.</p>` },
+    { n: '8', t: 'Buildings and an army', tag: 'learned, not firm', tc: 't-warn', st: 2,
+      pic: [['B', 30, 55, 24, 'b'], ['B', 78, 24, 16, 'b'], ['B', 78, 55, 16, 'b'], ['B', 78, 86, 16, 'b'], ['a', 82, 55, 122, 55], ['dots', 124, 34], ['l', 30, 84, 'base'], ['l', 78, 105, 'barracks'], ['l', 146, 22, 'marines']], alt: 'A base, three barracks and a block of marines they have produced',
+      train: `<p>The balance every player learns first. Minerals can become workers (more income later), barracks (the ability to make an army), or marines (army now). The menu grows to five choices.</p>`,
+      paid: `+0.1 for each marine made.`,
+      gate: `Over 10 games, taking its best move, make at least as many marines in 7 game minutes as a hand-written build order: 53.`,
+      watch: [`Minerals unspent at the end. A big bank means too few barracks.`, `Zero barracks means it never found out what a barracks is for: it costs 150 minerals and 46 seconds before the first marine can even be ordered.`, `An untrained network already makes about 48, so the first few marines of improvement are the whole story.`],
+      got: `<p><b>Learned, but not firm about it.</b> Picking by chance it makes 61 marines in every game (29 workers, 7 barracks, almost nothing unspent), against the script's 53 with 1,480 minerals left over. That is a better build order than the hand-written one.</p><p>Taking its best move it makes 0: "do nothing" is its single most likely first choice, nothing changes, and it picks the same again all game. So the gate as written is not passed. Next: train longer with less reward for staying random.</p>` },
+    { n: '9', t: 'Find and destroy hidden buildings (mini)', tag: 'passed', tc: 't-done', st: 3,
+      pic: [['grid'], ['fog', 50, 0, 150, 110], ['H', 125, 18], ['H', 175, 55], ['H', 75, 92], ['a', 30, 55, 125, 18], ['m', 15, 48, 3], ['m', 25, 48, 3], ['m', 35, 48, 3], ['m', 15, 58, 3], ['m', 25, 58, 3], ['m', 35, 58, 3], ['m', 20, 68, 3], ['m', 30, 68, 3], ['l', 150, 100, 'hidden by fog']], alt: 'An arena cut into twelve cells, mostly covered by fog, with three hidden enemy buildings and our army on the left',
+      train: `<p>How a match is actually won: by destroying every enemy building, including the ones fog is hiding. Eight marines, three hidden buildings, and the arena cut into 12 cells. The strategist picks a cell and the whole army walks there, shooting any building on the way.</p>`,
+      paid: `+1/3 for each building, +1 more for all three, a small cost for every decision, &minus;0.5 for running out of time.`,
+      gate: `Over 100 tries, destroy everything at least 90% of the time, in no more than 1.15 times the steps of a hand-written search script (33 steps), taking its best move.`,
+      watch: [`In this small arena even random wandering finds everything 90% of the time, in about 50 steps. So the test is speed: a result near 50 means no better than random.`, `Changing its mind every decision. An army sent somewhere new each time never arrives anywhere.`],
+      got: `<p><b>Passed.</b> 99 of 100, in 32.7 steps against the script's 33.2, after 60,000 decisions (4 minutes).</p><p>This is a mini version inside the small arena. It shows the idea can be learned; it says nothing yet about crossing a real map.</p>` },
+    { n: '10', t: 'First complete match', tag: 'needs a map', tc: 't-none', st: 0,
+      pic: [['B', 30, 74, 24, 'b'], ['B', 170, 28, 24, 'o'], ['a', 84, 60, 158, 34], ['m', 66, 66, 3], ['m', 74, 60, 3], ['m', 82, 66, 3], ['m', 74, 72, 3], ['m', 84, 56, 3], ['l', 30, 100, 'our base'], ['l', 168, 56, 'built-in AI']], alt: 'Our base in one corner, the built-in AI\'s base in the other, and our army crossing the map',
+      train: `<p>Timing. Steps 7, 8 and 9 each taught one piece: gather, build, go and destroy. A match needs them joined: when to stop adding workers, when the army is big enough to leave, what to do when the enemy arrives first. The opponent is the game's own built-in AI, which always attacks in the end, so every match finishes.</p>`,
+      paid: `(first draft) +1 for a win, &minus;1 for a loss, and a small hint for enemy value destroyed that shrinks once it starts winning.`,
+      gate: `Win at least 80% of 100 matches against the "medium" level, then move up a level each time 80% is passed.`,
+      watch: [`A scripted strategist is written and measured first, so we know what a plain plan scores at each level.`, `Matches are long: several hundred decisions each. Runs will take days, not minutes.`, `Start from the step 8 and step 9 networks, not from nothing.`],
+      got: `<p><b>Not built.</b> Every map we have is a small practice arena with one player. This step needs a map with two bases: either one made in the game's map editor, or Blizzard's map pack, which means accepting Blizzard's licence. That choice is yours.</p>` },
+    { n: '11', t: 'Add the squad controller', tag: 'not built', tc: 't-none', st: 0,
+      pic: [['B', 22, 90, 18, 'b'], ['B', 178, 20, 18, 'o'], ['ring', 100, 50, 27], ['m', 88, 42, 4], ['m', 86, 55, 4], ['m', 94, 64, 4], ['e', 110, 38, 4], ['e', 114, 52, 4], ['e', 108, 64, 4], ['l', 108, 96, 'the fight network takes over here']], alt: 'Two bases with a fight circled in the middle of the map, where the squad controller takes over',
+      train: `<p>Mostly a measurement, with little new training. In step 10 the army fights with one scripted order. Here, any unit with an enemy nearby is handed to the fight network from step 6, which picks a target or a move for it several times a second.</p>`,
+      gate: `The combined bot beats step 10's win rate, at the same difficulty, by clearly more than chance over 100 matches each.`,
+      watch: [`The question it answers: do fighting skills learned in the arena carry over to fights inside a real match?`, `A fail is a useful answer. It would mean arena fights are too different (reinforcements arriving, buildings in the way), and the fix is to widen step 6, not to push on.`],
+      got: `<p><b>Not built.</b> It needs step 10, and it needs step 6 to work first.</p>` },
+    { n: '12', t: 'Full-game self-play', tag: 'not built', tc: 't-none', st: 0,
+      pic: [['B', 30, 74, 24, 'b'], ['B', 170, 28, 24, 'o'], ['m', 80, 64, 3], ['m', 88, 58, 3], ['m', 90, 68, 3], ['e', 116, 46, 3], ['e', 112, 56, 3], ['e', 122, 54, 3], ['l', 30, 100, 'learner'], ['l', 168, 56, 'older copy']], alt: 'Two bases, one run by the learner and one by an older copy of itself',
+      train: `<p>Playing an opponent that adapts. The built-in AI does the same things every match; a copy of you finds your habits and punishes them. A whole match against the pool: mostly the newest copy, sometimes an older one, and a built-in AI level kept as the fixed anchor.</p>`,
+      gate: `Two halves. The Elo ladder of its own copies keeps rising, and its win rate against the built-in AI does not fall.`,
+      watch: [`The second half matters more. A bot can get better and better at beating itself while forgetting how to beat anything else.`, `Equal results from each starting base.`, `To check first: whether one copy of the game can run both bases, or each match needs two.`],
+      got: `<p><b>Not built.</b> A run here would take a week or more, and how good it can get on one PC has no known answer.</p>` }
+  ] }
+};
+function gPic(bg, items, alt) {
+  const B = '#2f6bff', O = '#ff7a1a', col = c => c === 'o' ? O : B;
+  const line = (a, b, c, d, cut0, cut1) => { const n = Math.hypot(c - a, d - b) || 1, ux = (c - a) / n, uy = (d - b) / n; return `x1="${(a + ux * cut0).toFixed(1)}" y1="${(b + uy * cut0).toFixed(1)}" x2="${(c - ux * cut1).toFixed(1)}" y2="${(d - uy * cut1).toFixed(1)}"`; };
+  const back = bg === 'rl'
+    ? '<rect width="200" height="110" fill="#1f6b45"/><rect x="40" width="40" height="110" fill="#22744b"/><rect x="120" width="40" height="110" fill="#22744b"/>'
+    : '<rect width="200" height="110" fill="#20242c"/>';
+  const body = items.map(([k, a, b, c, d]) => {
+    if (k === 'm' || k === 'e') return `<circle cx="${a}" cy="${b}" r="${c || 5}" fill="${k === 'm' ? B : O}" stroke="#fff" stroke-width="1"/>`;
+    if (k === 'h') return `<circle cx="${a}" cy="${b}" r="6" fill="none" stroke="${col(c)}" stroke-width="2.5"/><path d="M${a - 3} ${b}h6M${a} ${b - 3}v6" stroke="#fff" stroke-width="1.5"/>`;
+    if (k === 't') return `<circle cx="${a}" cy="${b}" r="7" fill="none" stroke="#fff" stroke-width="1.5" stroke-dasharray="3 2"/>`;
+    if (k === 'B') return `<rect x="${a - c / 2}" y="${b - c / 2}" width="${c}" height="${c}" rx="3" fill="${col(d)}" stroke="#fff" stroke-width="1"/>`;
+    if (k === 'H') return `<rect x="${a - 8}" y="${b - 8}" width="16" height="16" rx="3" fill="none" stroke="${O}" stroke-width="2" stroke-dasharray="3 2"/>`;
+    if (k === 'x') return `<path d="M${a} ${b - 6}l4 6 -4 6 -4 -6z" fill="#bfe3ff"/>`;
+    if (k === 'a') return `<line ${line(a, b, c, d, 9, 11)} stroke="#fff" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#gah)"/>`;
+    if (k === 'A') return `<line ${line(a, b, c, d, 9, 9)} stroke="#ffd84d" stroke-width="2" marker-end="url(#gah2)"/>`;
+    if (k === 'c') return `<g transform="translate(${a} ${b}) rotate(${d || 0})"><rect x="-11" y="-6.5" width="22" height="13" rx="3.5" fill="${col(c)}"/><rect x="-1" y="-5" width="7" height="10" rx="2" fill="#fff" opacity=".35"/></g>`;
+    if (k === 'o') return `<circle cx="${a}" cy="${b}" r="6.5" fill="#eef1f4"/>`;
+    if (k === 's') return `<ellipse cx="${a}" cy="${b}" rx="8" ry="3" fill="#000" opacity=".3"/>`;
+    if (k === 'g') return `<rect x="${a === 'l' ? 0 : 193}" y="30" width="7" height="50" fill="${col(b)}"/>`;
+    if (k === 'l') return `<text x="${a}" y="${b}" text-anchor="middle" style="fill:#fff;font-size:9px">${c}</text>`;
+    if (k === 'big') return `<text x="100" y="60" text-anchor="middle" style="fill:#fff;font:700 34px 'Saira Semi Condensed',sans-serif">${a}</text><text x="100" y="80" text-anchor="middle" style="fill:#fff;font-size:9px">${b}</text>`;
+    if (k === 'ring') return `<circle cx="${a}" cy="${b}" r="${c}" fill="rgba(255,255,255,.06)" stroke="#fff" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+    if (k === 'fog') return `<rect x="${a}" y="${b}" width="${c}" height="${d}" fill="#000" opacity=".4"/>`;
+    if (k === 'grid') return [50, 100, 150].map(v => `<path d="M${v} 0V110" stroke="#4a5262"/>`).join('') + [36.7, 73.3].map(v => `<path d="M0 ${v}H200" stroke="#4a5262"/>`).join('');
+    if (k === 'fields') { let s = ''; for (let r = 0; r < 4; r++) for (let q = 0; q < 6; q++) s += `<rect x="${14 + q * 30}" y="${10 + r * 21}" width="24" height="15" rx="2" fill="#22744b" stroke="#fff" stroke-width=".8"/>`; return s; }
+    if (k === 'dots') { let s = ''; for (let r = 0; r < 4; r++) for (let q = 0; q < 4; q++) s += `<circle cx="${a + q * 15}" cy="${b + r * 14}" r="4" fill="${B}" stroke="#fff" stroke-width="1"/>`; return s; }
+    return '';
+  }).join('');
+  return `<svg class="pic" viewBox="0 0 200 110" role="img" aria-label="${alt.replace(/"/g, '&quot;')}"><defs><marker id="gah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#fff"/></marker><marker id="gah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ffd84d"/></marker></defs>${back}${body}</svg>`;
+}
+const gs = { p: '', i: 0 };
+const gChips = document.getElementById('gChips'), gCard = document.getElementById('gCard');
+function gShow(p, i) {
+  const P = GUIDE[p];
+  gs.i = clamp(i, 0, P.steps.length - 1);
+  if (gs.p !== p) {
+    gs.p = p;
+    document.querySelectorAll('[data-gp]').forEach(b => b.setAttribute('aria-pressed', b.dataset.gp === p));
+    gChips.innerHTML = P.steps.map((q, k) => `<button class="c${q.st}" data-gi="${k}" aria-label="${P.unit} ${q.n}: ${q.t}, ${q.tag}">${q.n}</button>`).join('');
+  }
+  gChips.querySelectorAll('button').forEach((b, k) => b.setAttribute('aria-pressed', k === gs.i));
+  const s = P.steps[gs.i];
+  document.getElementById('gTitle').innerHTML = `<span class="small">${P.name} &middot; ${P.unit.toLowerCase()} ${s.n} &middot; ${gs.i + 1} of ${P.steps.length}</span><h3>${s.t} <span class="tag ${s.tc}">${s.tag}</span></h3>`;
+  document.getElementById('gBody').innerHTML =
+    `<div><h4>What we train</h4>${gPic(s.bg || P.bg, s.pic, s.alt)}${s.train}${s.paid ? `<p class="paid"><b>Paid for:</b> ${s.paid}</p>` : ''}</div>` +
+    `<div><h4>What we look for</h4><div class="gbox"><b>The pass test (the gate)</b>${s.gate}</div><p class="small" style="margin-bottom:6px">Signs to watch while it trains:</p><ul>${s.watch.map(w => `<li>${w}</li>`).join('')}</ul></div>` +
+    `<div><h4>What happened</h4>${s.got}</div>`;
+  document.querySelectorAll('[data-gn]').forEach(b => { b.disabled = +b.dataset.gn < 0 ? gs.i === 0 : gs.i === P.steps.length - 1; });
+}
+document.querySelectorAll('[data-gp]').forEach(b => b.addEventListener('click', () => gShow(b.dataset.gp, 0)));
+gChips.addEventListener('click', e => { const b = e.target.closest('[data-gi]'); if (b) gShow(gs.p, +b.dataset.gi); });
+document.querySelectorAll('[data-gn]').forEach(b => b.addEventListener('click', () => {
+  gShow(gs.p, gs.i + (+b.dataset.gn));
+  if (b.closest('.gfoot')) gCard.scrollIntoView({ block: 'start' });
+}));
+document.addEventListener('click', e => { const a = e.target.closest('[data-go]'); if (a) { const [p, i] = a.dataset.go.split(':'); gShow(p, +i); } });
+gShow('rl', 0);
+
 
 /* ---------------- Rocket League rating chart ---------------- */
 const ELO = [[0, 226], [2, 221], [98, 445], [200, 451], [298, 535]];
